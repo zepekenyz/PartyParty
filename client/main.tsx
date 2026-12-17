@@ -16,8 +16,10 @@ import {
   Fingerprint,
   Drama,
   PenLine,
+  PhoneCall,
 } from "lucide-react";
 import { colors, faces, games, minimum } from "../games/catalog";
+import * as telephone from "../games/telephone-casse/views";
 import * as ecrit from "../games/qui-a-ecrit/views";
 import * as imposteur from "../games/imposteur/views";
 import * as menteur from "../games/le-menteur/views";
@@ -42,7 +44,7 @@ type Room = {
   count: number;
   game: string;
   url: string;
-  match?: menteur.Match | imposteur.Match | ecrit.Match;
+  match?: menteur.Match | imposteur.Match | ecrit.Match | telephone.Match;
 };
 const phone = location.pathname === "/join",
   socket = io({
@@ -100,12 +102,13 @@ function App() {
   }
   function send(type: string, data = {}, quiet = false) {
     if (!socket.connected) return;
-    err("");
+    if (!quiet) err("");
     socket.emit(
       "cmd",
       { type, phone, ...data },
       (res: { error?: string; id: string; token: string; code: string }) => {
         if (res.error) {
+          if (quiet) return;
           if (type === "resume" || type === "watch") {
             if (type === "resume") {
               const old = (data as { code: string }).code;
@@ -202,7 +205,8 @@ function App() {
           onClick={() => send("select", { game: g.id })}
         >
           <span aria-hidden>
-            {[<Fingerprint />, <Drama />, <PenLine />][i] ?? g.icon}
+            {[<Fingerprint />, <Drama />, <PenLine />, <PhoneCall />][i] ??
+              g.icon}
           </span>
           <div>
             {g.name}
@@ -351,7 +355,9 @@ function App() {
           <section>
             {room.match ? (
               "kind" in room.match ? (
-                room.match.kind === "qui-a-ecrit" ? (
+                room.match.kind === "telephone-casse" ? (
+                  <telephone.Board match={room.match} code={room.code} />
+                ) : room.match.kind === "qui-a-ecrit" ? (
                   <ecrit.Board match={room.match} code={room.code} />
                 ) : (
                   <imposteur.Board match={room.match} code={room.code} />
@@ -448,7 +454,16 @@ function App() {
             <>
               {room?.match ? (
                 "kind" in room.match ? (
-                  room.match.kind === "qui-a-ecrit" ? (
+                  room.match.kind === "telephone-casse" ? (
+                    <telephone.Remote
+                      online={online}
+                      match={room.match}
+                      id={me.id}
+                      send={send}
+                      host={host}
+                      canReplay={players.filter((x) => x.online).length >= min}
+                    />
+                  ) : room.match.kind === "qui-a-ecrit" ? (
                     <ecrit.Remote
                       match={room.match}
                       id={me.id}

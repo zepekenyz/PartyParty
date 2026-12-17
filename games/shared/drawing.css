@@ -1,0 +1,42 @@
+.sketch {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  max-height: 100%;
+  background: white;
+  border-radius: 12px;
+  margin: auto;
+}
+.sketchPad {
+  display: grid;
+  gap: 12px;
+}
+.sketchPad canvas {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+  width: min(100%, 52dvh);
+}
+.sketchPad > div {
+  display: flex;
+  gap: 8px;
+}
+.sketchPad button {
+  background: #1b2034;
+  height: clamp(36px, 6dvh, 50px);
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #ffffff3b;
+}
+.sketchPad button[aria-pressed="true"] {
+  outline: 2px solid var(--lime);
+}
+.sketchPad span {
+  background: white;
+  border-radius: 100%;
+}
+.sketchPad svg {
+  width: 21px;
+  filter: drop-shadow(0 1px 2px #0006);
+}

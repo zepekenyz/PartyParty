@@ -1,0 +1,187 @@
+.tv .cards {
+  grid-template-columns: repeat(4, 21.8vw);
+  font-size: 1.75vw;
+}
+.cards button:nth-child(4) {
+  --accent: #ac86ff;
+}
+.tv .cards span {
+  height: 14vw;
+}
+.tcBoard .ipTitles {
+  margin: 5vh auto;
+}
+.tcThread {
+  height: 68vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+  scrollbar-width: thin;
+  padding: 2vh 6vw;
+}
+.tcBubble {
+  background: #121728;
+  border: 1px solid #ffffff25;
+  border-radius: 20px 20px 20px 4px;
+  align-self: flex-start;
+  text-align: left;
+  padding: 0.75em 1.1em;
+  width: fit-content;
+  max-width: 66%;
+  font-size: 1.55vw;
+  font-weight: 720;
+}
+.tcBubble:nth-child(even) {
+  align-self: flex-end;
+  background: #211739;
+  border-radius: 20px 20px 4px 20px;
+}
+.tcBubble strong {
+  display: block;
+  font-size: 2.35vw;
+  margin-top: 0.25em;
+}
+.tcBubble canvas {
+  width: min(37vw, 53vh);
+  margin-top: 0.45em;
+}
+.tcCompare {
+  display: grid;
+  grid-template-columns: 1fr 5vw 1fr;
+  gap: 1vw;
+  align-items: center;
+  margin-top: 6vh;
+}
+.tcCompare .tcBubble {
+  max-width: 100%;
+  width: 100%;
+  align-self: center;
+}
+.tcCompare canvas {
+  width: min(100%, 54vh);
+}
+.tcCompare > svg {
+  width: 4vw;
+  height: auto;
+  color: var(--lime);
+}
+.tcDownloads {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 3vh auto;
+  gap: 1vw;
+}
+.tcFloat {
+  position: absolute;
+  bottom: 6%;
+  right: 13%;
+  font-size: 7vw;
+  pointer-events: none;
+}
+.phone .tcPad {
+  gap: clamp(8px, 1.8dvh, 16px);
+}
+.phone .tcPad h2 {
+  color: white;
+  letter-spacing: -0.04em;
+  font-size: 1.55em;
+}
+.tcPad > canvas {
+  width: min(100%, 46dvh);
+}
+.tcPad textarea {
+  display: block;
+  resize: none;
+  font-size: 18px;
+  border: 1px solid #ffffff44;
+  background: #141528;
+  border-radius: 10px;
+  width: 100%;
+  padding: 0.75em;
+  margin-top: 0.6em;
+}
+.tcPad label {
+  text-align: left;
+}
+.tcPad small {
+  text-align: right;
+}
+.tcPrompt {
+  overflow-wrap: anywhere;
+  line-height: 1.18;
+  font-weight: 760;
+  font-size: clamp(16px, 2.4dvh, 21px);
+}
+.tcReact {
+  display: flex;
+  gap: 14px;
+}
+.tcReact button {
+  flex: 1;
+  background: #191c30;
+  border: 1px solid #fff4;
+  font-size: 3em;
+  height: 2.4em;
+}
+.phone .remote:has(.sketchPad) h3 {
+  display: none;
+}
+@media (max-height: 740px) {
+  .phone .remote:has(.cards) {
+    gap: 7px;
+  }
+  .phone .cards {
+    font-size: 1em;
+    gap: 9px;
+  }
+  .phone .cards span {
+    height: 2.2em;
+  }
+  .phone .cards button {
+    padding: 0.32em;
+  }
+  .phone .remote:has(.cards) h3 {
+    display: none;
+  }
+  .phone .remote:has(.cards) button.secondary {
+    padding: 0.45em;
+  }
+}
+@media (max-height: 640px) {
+  .sketchPad canvas {
+    width: min(100%, 45dvh);
+  }
+  .sketchPad {
+    gap: 9px;
+  }
+  .phone .tcPad {
+    gap: 7px;
+  }
+  .phone .remote:has(.tcPad) h3 {
+    display: none;
+  }
+}
+.tcThread .tcBubble {
+  flex: none;
+}
+.tcThread .tcBubble:not(:last-child) canvas {
+  width: min(28vw, 35vh);
+}
+.tcThread .tcBubble:not(:last-child) {
+  font-size: 1.28vw;
+}
+.tcThread .tcBubble:not(:last-child) strong {
+  font-size: 1.8vw;
+}
+.tcPad:has(.sketchPad) > canvas {
+  width: 20dvh;
+}
+.tcPad:has(> canvas) .sketchPad canvas {
+  width: min(100%, 36dvh);
+}
+@media (max-height: 640px) {
+  .tcPad:has(> canvas) .sketchPad canvas {
+    width: min(100%, 32dvh);
+  }
+}

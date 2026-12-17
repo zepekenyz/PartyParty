@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { setup } from "./rooms.js";
 const app = express(),
   http = createServer(app),
-  io = new Server(http, { maxHttpBufferSize: 8192 });
+  io = new Server(http, { maxHttpBufferSize: 131072 });
 const port = Number(process.env.PORT || 3001);
 const ips = Object.values(networkInterfaces())
   .flat()

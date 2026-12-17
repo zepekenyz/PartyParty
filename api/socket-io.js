@@ -8,7 +8,7 @@ const server = createServer((req, res) => {
   res.end("Connexion WebSocket requise.");
 });
 const io = new Server(server, {
-  maxHttpBufferSize: 8192,
+  maxHttpBufferSize: 131072,
   transports: ["websocket"],
 });
 server.prependListener("upgrade", (req) => {

@@ -1,6 +1,6 @@
 # PartyParty
 
-Jeu de soirée pour 2 à 8 joueurs. **Le Menteur** accepte 2 à 8 joueurs. **L’Imposteur** et **Qui a écrit ça ?** demandent 3 à 8 joueurs.
+Jeu de soirée pour 2 à 8 joueurs. **Le Menteur** accepte 2 à 8 joueurs. **L’Imposteur**, **Qui a écrit ça ?** et **Téléphone Cassé** demandent 3 à 8 joueurs.
 
 ## Installation
 
@@ -18,7 +18,7 @@ Sous PowerShell, utiliser npm.cmd à la place de npm si les scripts sont bloqué
 2. Scanner le QR avec chaque téléphone ou ouvrir l’adresse affichée, par exemple http://192.168.1.42:3001/join et saisir les quatre lettres. localhost sur un téléphone désigne le téléphone lui-même.
 3. Choisir un pseudo, un avatar et une couleur. Le premier arrivé reçoit la couronne. Pour simuler deux téléphones sur PC, utiliser deux profils de navigateur distincts. Deux onglets partagent le stockage et reprennent la même place.
 4. Appuyer sur **Je suis prêt** sur chaque appareil. L’hôte choisit une carte et lance la partie. Le plateau compte de 3 à 1. L’hôte revient au lobby avec son téléphone. Le bouton haut-parleur du plateau coupe les sons. La vibration dépend du navigateur et peut être indisponible en HTTP ou sur iPhone.
-5. Pour vérifier la reprise, couper le Wi-Fi jusqu’à détection de la déconnexion. L’avatar devient gris et la couronne passe au prochain joueur connecté. Au lobby, revenir avant deux minutes dans le même navigateur et confirmer sa disponibilité. Pendant les trois jeux, le serveur conserve les participants déconnectés jusqu’au podium et renvoie la phase en cours à la reconnexion. Le bouton de sortie libère immédiatement la place. Une salle sans joueur connecté expire après cinq minutes, même si le plateau reste ouvert.
+5. Pour vérifier la reprise, couper le Wi-Fi jusqu’à détection de la déconnexion. L’avatar devient gris et la couronne passe au prochain joueur connecté. Au lobby, revenir avant deux minutes dans le même navigateur et confirmer sa disponibilité. Pendant les quatre jeux, le serveur conserve les participants déconnectés jusqu’au podium et renvoie la phase en cours à la reconnexion. Le bouton de sortie libère immédiatement la place. Une salle sans joueur connecté expire après cinq minutes, même si le plateau reste ouvert.
 
 ### Dépannage réseau
 
@@ -30,6 +30,18 @@ Dans Windows, exécuter `ipconfig` et relever l’IPv4 de la carte Wi-Fi active.
 - `npm run build` vérifie TypeScript puis compile le client dans client/dist. Après compilation, npm start relance le serveur sans recompiler. Après modification du client, relancer npm run dev ou refaire npm run build puis actualiser le navigateur.
 - client/main.tsx contient les deux écrans React, la reprise de session et les commandes. client/style.css associe Tailwind et styles personnalisés.
 - server/index.js démarre le serveur. server/rooms.js contrôle les droits, les places et les transitions. Les commandes cmd reçoivent un accusé de réception et state diffuse une vue adaptée à chaque connexion. Ne jamais transmettre les jetons privés aux autres joueurs.
+
+## Téléphone Cassé
+
+De 3 à 8 joueurs, hôte compris. Chaque personne invente sa propre phrase dans un champ vide, sans suggestion. Les textes sont limités à 60 caractères. Le groupe joue simultanément pendant 45 secondes pour la phrase initiale, 75 secondes pour chaque dessin et 40 secondes pour chaque description. Valider tous les téléphones accélère le passage à l’étape suivante.
+
+La rotation fait participer chacun une fois à chaque chaîne. Dès quatre joueurs, elle évite de recevoir deux fois de suite le travail de la même personne. À trois, la contribution unique à chaque chaîne impose le même voisin. Le plateau ne reçoit aucun texte ni dessin pendant la création. Chaque manette reçoit le dernier maillon non vide et son propre brouillon.
+
+Le composant réutilisable games/shared/Drawing.tsx enregistre des traits de couleur et d’épaisseur variables. La gomme enlève le trait touché. Annuler restaure aussi un effacement complet. Limite par dessin de 450 traits et 10 000 points. Une modification déclenche une sauvegarde au prochain intervalle de 450 ms. À expiration, le serveur conserve le dernier brouillon reçu des joueurs connectés et les contributions déjà validées. Une personne encore déconnectée sans validation laisse une étape vide. Le jeu remonte alors au dernier contenu disponible ou invite à improviser.
+
+Pendant la révélation, toucher **Suivant** sur la manette de l’hôte pour avancer, puis comparer le début et la fin. Les autres participants peuvent envoyer une fois chaque réaction par étape. Le meilleur dessin et la meilleure trahison sont départagés par les 😂. Pour les descriptions à égalité, le jeu privilégie celle qui partage le moins de vocabulaire avec le départ. La chaîne de la soirée cumule 😂 et 🔥. Sans réaction pertinente, le prix reste non attribué.
+
+Avant de rejouer ou de revenir au lobby, télécharger sur le grand écran les chaînes souhaitées en PNG vertical de 1 080 × 1 920 pixels. Les images sont générées dans le navigateur. Les créations restent en mémoire pendant la partie, sans galerie publique.
 
 ## Qui a écrit ça ?
 

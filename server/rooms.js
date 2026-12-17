@@ -4,7 +4,9 @@ import exemple from "../games/exemple/server.js";
 import menteur from "../games/le-menteur/server.js";
 import imposteur from "../games/imposteur/server.js";
 import ecrit from "../games/qui-a-ecrit/server.js";
+import telephone from "../games/telephone-casse/server.js";
 const modules = {
+  "telephone-casse": telephone,
   "qui-a-ecrit": ecrit,
   exemple,
   imposteur,
@@ -120,7 +122,12 @@ export function setup(io, url) {
           const queued = !["lobby", "choice"].includes(r.phase);
           if (
             queued &&
-            !["imposteur", "le-menteur", "qui-a-ecrit"].includes(r.game)
+            ![
+              "imposteur",
+              "le-menteur",
+              "qui-a-ecrit",
+              "telephone-casse",
+            ].includes(r.game)
           )
             return fail("Partie déjà commencée.");
           if (r.players.length >= 8) return fail("Salle pleine (8 joueurs).");
@@ -165,12 +172,34 @@ export function setup(io, url) {
         return reply({});
       }
       if (
-        ["vote", "favorite", "answer", "clue", "guess", "skip"].includes(a.type)
+        [
+          "draft",
+          "submit",
+          "next",
+          "react",
+          "vote",
+          "favorite",
+          "answer",
+          "clue",
+          "guess",
+          "skip",
+        ].includes(a.type)
       ) {
-        if (!p || !r.session?.act || p.queued)
+        if (
+          !p ||
+          !r.session?.act ||
+          (p.queued &&
+            !(
+              r.game === "telephone-casse" &&
+              a.type === "next" &&
+              p.id === r.host
+            ))
+        )
           return fail("Tu ne participes pas à cette manche.");
         const error = r.session.act(p.id, a, p.id === r.host);
         if (error) return fail(error);
+        // Un brouillon est privé et ne déclenche aucune diffusion.
+        if (a.type === "draft") return reply({});
         publish(r);
         return reply({});
       }
