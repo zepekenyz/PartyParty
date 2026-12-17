@@ -9,16 +9,97 @@ export const colors = [
   "#fa91ff",
 ];
 export const faces = Array.from("🐸🐙🦊🐼🐵🐯🐥🐨👽🤖");
-export const games = [
-  { id: "imposteur", name: "L’Imposteur", icon: "🕵", time: 25, min: 3 },
-  { id: "le-menteur", name: "Le Menteur", icon: "🤥", time: 15 },
-  { id: "qui-a-ecrit", name: "Qui a écrit ça ?", icon: "✍️", time: 15, min: 3 },
+// Configuration partagée par la vitrine, les manettes et le serveur.
+export const SITE_NAME = "NOM_DU_SITE";
+export const packs = [
+  { id: "bluff", name: "Pack Bluff", category: "Bluff", price: null },
+  { id: "dessin", name: "Pack Dessin", category: "Dessin", price: null },
+];
+// L'accès aux parties reste indépendant du futur statut commercial.
+export const catalogue = [
+  {
+    id: "le-menteur",
+    name: "Le Menteur",
+    pack: "bluff",
+    pitch: "Invente une réponse plus crédible que la vérité.",
+    min: 2,
+    max: 8,
+    time: 15,
+    status: "free",
+    price: 0,
+    playable: true,
+    icon: "🤥",
+    art: "masks",
+    accent: "#ff59b6",
+    preview: "/apercus/bluff.gif",
+  },
+  {
+    id: "imposteur",
+    name: "L’Imposteur",
+    pack: "bluff",
+    pitch: "Un mot différent, deux indices. Repère l’intrus.",
+    min: 3,
+    max: 8,
+    time: 25,
+    status: "soon",
+    price: null,
+    playable: true,
+    icon: "🕵",
+    art: "print",
+    accent: "#4cecff",
+    preview: "/apercus/indice.gif",
+  },
+  {
+    id: "qui-a-ecrit",
+    name: "Qui a écrit ça ?",
+    pack: "bluff",
+    pitch: "Reconnais tes amis à leurs réponses anonymes.",
+    min: 3,
+    max: 8,
+    time: 15,
+    status: "soon",
+    price: null,
+    playable: true,
+    icon: "✍️",
+    art: "messages",
+    accent: "#c0ff38",
+    preview: "/apercus/texte.gif",
+  },
+  {
+    id: "faussaire",
+    name: "Le Faussaire",
+    pack: "dessin",
+    pitch: "Observe les coups de crayon et démasque le faussaire.",
+    min: 4,
+    max: 8,
+    time: 15,
+    status: "soon",
+    price: null,
+    playable: false,
+    icon: "🖌",
+    art: "brush",
+    accent: "#b795ff",
+    preview: "/apercus/pinceau.gif",
+  },
   {
     id: "telephone-casse",
     name: "Téléphone Cassé",
-    icon: "☎",
-    time: 15,
+    pack: "dessin",
+    pitch: "Une phrase, un dessin… Que reste-t-il à la fin ?",
     min: 3,
+    max: 8,
+    time: 15,
+    status: "soon",
+    price: null,
+    playable: true,
+    icon: "☎",
+    art: "phone",
+    accent: "#ff9566",
+    preview: "/apercus/telephone.gif",
   },
 ];
+export const games = catalogue.filter((g) => g.playable);
 export const minimum = (id) => games.find((g) => g.id === id)?.min ?? 2;
+export const gameName = (id) => catalogue.find((g) => g.id === id)?.name ?? "";
+export const minPlayers = Math.min(...games.map((g) => g.min)),
+  maxPlayers = Math.max(...games.map((g) => g.max));

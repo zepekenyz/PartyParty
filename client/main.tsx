@@ -1,4 +1,6 @@
-import { createRoot } from "react-dom/client";
+import { SITE_NAME } from "../games/catalog";
+import { isMuted, flipSound, sound } from "./sound";
+
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { QRCodeSVG } from "qrcode.react";
@@ -6,9 +8,6 @@ import { motion } from "framer-motion";
 import {
   Volume2,
   VolumeX,
-  Play,
-  Users,
-  Smartphone,
   Crown,
   LogOut,
   Check,
@@ -24,9 +23,7 @@ import * as ecrit from "../games/qui-a-ecrit/views";
 import * as imposteur from "../games/imposteur/views";
 import * as menteur from "../games/le-menteur/views";
 import * as exemple from "../games/exemple/views";
-import "@fontsource/archivo-black/400.css";
-import "@fontsource-variable/inter/index.css";
-import "./style.css";
+
 type Player = {
   name: string;
   id: string;
@@ -59,24 +56,7 @@ const phone = location.pathname === "/join",
   });
 const qr = new URLSearchParams(location.search).get("code")?.toUpperCase();
 const saved = localStorage.getItem("partyRoom") || "";
-let audio: AudioContext | undefined,
-  muted = false;
-function sound(start: boolean) {
-  if (phone || muted || !audio) return;
-  const ctx = audio;
-  (start ? [392, 494, 587, 784] : [523, 784]).forEach((hz, i) => {
-    const osc = ctx.createOscillator(),
-      gain = ctx.createGain(),
-      t = ctx.currentTime + i * 0.09;
-    osc.frequency.value = hz;
-    osc.connect(gain).connect(ctx.destination);
-    gain.gain.setValueAtTime(0.09, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-    osc.start(t);
-    osc.stop(t + 0.23);
-  });
-}
-function App() {
+export default function App({ create = false }: { create?: boolean }) {
   const [room, setRoom] = useState<Room>(),
     [id, identify] = useState(""),
     [code, setCode] = useState(qr || saved),
@@ -85,7 +65,7 @@ function App() {
     [pick, setPick] = useState(""),
     [error, err] = useState(""),
     [online, connect] = useState(false),
-    [mute, toggle] = useState(false);
+    [mute, toggle] = useState(isMuted);
   const players = room?.players || [],
     me = players.find((p) => p.id === id),
     host = !!me && room?.host === id,
@@ -140,6 +120,7 @@ function App() {
   }
   useEffect(() => {
     let last: Room | undefined;
+    let pending = create;
     socket.on("state", (r: Room) => {
       if (last && r.players.length > last.players.length) sound(false);
       if (r.phase === "count" && last?.phase !== "count") {
@@ -159,6 +140,11 @@ function App() {
     });
     socket.on("connect", () => {
       connect(true);
+      if (pending) {
+        pending = false;
+        send("create");
+        return;
+      }
       const key = phone
         ? new URLSearchParams(location.search).get("code")?.toUpperCase() ||
           localStorage.getItem("partyRoom")
@@ -189,12 +175,6 @@ function App() {
     )
       send("watch", { code });
   }, [code, online, id]);
-  function unlock() {
-    if (window.AudioContext) {
-      audio ??= new AudioContext();
-      void audio.resume();
-    }
-  }
   const cards = (
     <div className="cards">
       {games.map((g, i) => (
@@ -205,13 +185,13 @@ function App() {
           onClick={() => send("select", { game: g.id })}
         >
           <span aria-hidden>
-            {[<Fingerprint />, <Drama />, <PenLine />, <PhoneCall />][i] ??
+            {[<Drama />, <Fingerprint />, <PenLine />, <PhoneCall />][i] ??
               g.icon}
           </span>
           <div>
             {g.name}
             <small>
-              {g.min ?? 2}–8 joueurs · {g.time} min
+              {g.min}–{g.max} joueurs · {g.time} min
             </small>
           </div>
         </button>
@@ -237,7 +217,7 @@ function App() {
         <b>
           <Gamepad2 />{" "}
           {room && !phone
-            ? "PartyParty"
+            ? SITE_NAME
             : phone
               ? "Manette"
               : "Soirée multijoueur"}
@@ -252,9 +232,7 @@ function App() {
           <button
             aria-label={mute ? "Activer le son" : "Couper le son"}
             onClick={() => {
-              unlock();
-              muted = !muted;
-              toggle(muted);
+              toggle(flipSound());
             }}
           >
             {mute ? <VolumeX /> : <Volume2 />}
@@ -268,26 +246,11 @@ function App() {
       )}
       {!phone ? (
         !room ? (
-          <section className="welcome">
-            <h1>
-              PARTY<em>PARTY</em>
-            </h1>
-            <p>Un écran, vos téléphones et une soirée entre amis.</p>
-            <button
-              className="cta"
-              disabled={!online}
-              onClick={() => {
-                unlock();
-                send("create");
-              }}
-            >
-              <Play fill="currentColor" />
-              Créer une partie
-            </button>
-            <footer>
-              <Users /> 2 à 8 joueurs <span>•</span>
-              <Smartphone /> Sans installation
-            </footer>
+          <section>
+            <p>{error || "Connexion à la salle…"}</p>
+            <a className="secondary" href="/">
+              Retour à l’accueil
+            </a>
           </section>
         ) : phase === "lobby" ? (
           <section className="lobby">
@@ -574,4 +537,3 @@ function Atmosphere() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);

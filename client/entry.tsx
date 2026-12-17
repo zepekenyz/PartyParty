@@ -1,0 +1,35 @@
+import { createRoot } from "react-dom/client";
+import { lazy, Suspense, useState } from "react";
+import { SITE_NAME } from "../games/catalog";
+import "@fontsource/archivo-black/400.css";
+import "@fontsource-variable/inter/index.css";
+import "./style.css";
+import { Home } from "./home/Home";
+import { unlock } from "./sound";
+
+// La vitrine et sa démo ne chargent ni le client Socket.io ni les jeux.
+const App = lazy(() => import("./main"));
+function Entry() {
+  const [create, start] = useState(false);
+  if (
+    location.pathname === "/join" ||
+    create ||
+    sessionStorage.getItem("board")
+  )
+    return (
+      <Suspense fallback={<main>Chargement…</main>}>
+        <App create={create} />
+      </Suspense>
+    );
+  return (
+    <Home
+      create={() => {
+        unlock();
+        window.scrollTo(0, 0);
+        start(true);
+      }}
+    />
+  );
+}
+document.title = SITE_NAME + " • Soirée multijoueur";
+createRoot(document.getElementById("root")!).render(<Entry />);

@@ -1,3 +1,4 @@
+import {gameName} from "../catalog";
 import { useEffect, useState } from "react";
 import { animate, motion } from "framer-motion";
 import {
@@ -230,7 +231,7 @@ export function Board({ match: m, code }: Props & { code: string }) {
   const e = m.entry;
   return (
     <div className={"ipBoard qaBoard " + m.phase}>
-      <div className="ipBrand">Qui a écrit ça ? · {code}</div>
+      <div className="ipBrand">{gameName('qui-a-ecrit')} · {code}</div>
       {!["winner", "end"].includes(m.phase) && <Bar match={m} key={m.step} />}
       {m.phase === "question" && (
         <>

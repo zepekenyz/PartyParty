@@ -1,3 +1,4 @@
+import {gameName,SITE_NAME} from "../catalog";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -207,12 +208,12 @@ function download(m: Match, index: number) {
     }
     y += h + 12;
   }
-  text("PartyParty", 65, 1870, 32, "#a4a6bc");
+  text(SITE_NAME, 65, 1870, 32, "#a4a6bc");
   canvas.toBlob((blob) => {
     if (!blob) return;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "PartyParty-chaine-" + (index + 1) + ".png";
+    a.download = SITE_NAME+"-chaine-" + (index + 1) + ".png";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }, "image/png");
@@ -221,7 +222,7 @@ export function Board({ match: m, code }: Props & { code: string }) {
   const msg = m.messages;
   return (
     <div className="ipBoard tcBoard">
-      <div className="ipBrand">Téléphone Cassé · {code}</div>
+      <div className="ipBrand">{gameName('telephone-casse')} · {code}</div>
       {m.phase === "end" ? (
         <>
           <h2>Les prix de la soirée</h2>

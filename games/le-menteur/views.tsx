@@ -1,3 +1,4 @@
+import {gameName} from "../catalog";
 import { useEffect, useState } from "react";
 import { animate, motion } from "framer-motion";
 import { Trophy, Timer, Check, LockKeyhole } from "lucide-react";
@@ -159,7 +160,7 @@ export function Board({ match: m, code }: Props & { code: string }) {
       ));
   return (
     <div className={"lmBoard " + m.phase}>
-      <div className="lmBrand">Le Menteur · {code}</div>
+      <div className="lmBrand">{gameName('le-menteur')} · {code}</div>
       {m.phase !== "end" && <Bar match={m} />}
       {m.phase === "question" && (
         <>

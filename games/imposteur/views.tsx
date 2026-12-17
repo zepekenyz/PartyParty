@@ -1,3 +1,4 @@
+import {gameName} from "../catalog";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -190,7 +191,7 @@ export function Board({ match: m, code }: Props & { code: string }) {
   const r = m.result;
   return (
     <div className="ipBoard">
-      <div className="ipBrand">L’Imposteur · {code}</div>
+      <div className="ipBrand">{gameName('imposteur')} · {code}</div>
       {m.phase !== "end" && <Bar match={m} key={m.step} />}
       {m.phase === "secret" && (
         <>
