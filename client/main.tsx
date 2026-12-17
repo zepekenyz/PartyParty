@@ -48,7 +48,11 @@ const phone = location.pathname === "/join",
   socket = io({
     autoConnect: false,
     ...(location.protocol === "https:"
-      ? { path: "/api/socket-io/socket.io", transports: ["websocket"] }
+      ? {
+          path: "/api/socket-io",
+          addTrailingSlash: false,
+          transports: ["websocket"],
+        }
       : {}),
   });
 const qr = new URLSearchParams(location.search).get("code")?.toUpperCase();

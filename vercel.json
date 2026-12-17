@@ -2,12 +2,15 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "client/dist",
-  "functions": { "api/socket-io.js": { "maxDuration": 300 } },
+  "functions": {
+    "api/socket-io.js": {
+      "maxDuration": 300
+    }
+  },
   "rewrites": [
-    { "source": "/join", "destination": "/index.html" },
     {
-      "source": "/api/socket-io/socket.io/:path*",
-      "destination": "/api/socket-io"
+      "source": "/join",
+      "destination": "/index.html"
     }
   ]
 }

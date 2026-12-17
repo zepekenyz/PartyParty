@@ -2,8 +2,18 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { setup } from "../server/rooms.js";
 
-// Vercel transmet les connexions WebSocket à cette fonction Node.
-const server = createServer();
-const io = new Server(server, { maxHttpBufferSize: 8192 });
+// La fonction reçoit directement /api/socket-io, sans réécriture de chemin.
+const server = createServer((req, res) => {
+  res.writeHead(426);
+  res.end("Connexion WebSocket requise.");
+});
+const io = new Server(server, {
+  maxHttpBufferSize: 8192,
+  transports: ["websocket"],
+});
+server.prependListener("upgrade", (req) => {
+  const { search } = new URL(req.url, "http://localhost");
+  req.url = "/socket.io/" + search;
+});
 setup(io, "");
 export default server;
