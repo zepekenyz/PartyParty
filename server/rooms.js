@@ -135,13 +135,15 @@ export function setup(io, url) {
           if (
             !faces.includes(a.face) ||
             !colors.includes(a.color) ||
-            r.players.some((x) => x.color === a.color)
+            (!a.autoColor && r.players.some((x) => x.color === a.color))
           )
             return fail("Choisis une couleur libre et un avatar.");
           if (s.data.p) return fail("Tu es déjà dans une salle.");
           p = {
             name,
-            color: a.color,
+            color: a.autoColor
+              ? colors.find((c) => !r.players.some((x) => x.color === c))
+              : a.color,
             face: a.face,
             id: randomUUID(),
             token: randomUUID(),

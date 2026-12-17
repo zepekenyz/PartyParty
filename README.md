@@ -81,3 +81,9 @@ Créer un dossier sous games et une entrée dans games/catalog.js. Le dossier ex
 
 
 
+
+## Hébergement Vercel
+
+Le projet partyparty compile le client dans client/dist. En HTTPS, le navigateur utilise directement WebSocket sur /api/socket-io. En HTTP local, il utilise le serveur Node classique. Pour tester en famille, ouvrir la page principale sur le grand écran et scanner son QR code. La version en ligne ne demande pas le même Wi-Fi.
+
+Les salles sont conservées dans la mémoire de la fonction Node. Cette version est adaptée aux essais. Une reconnexion sur une autre instance, une mise en veille du serveur ou un redéploiement peuvent interrompre une salle. Pour une utilisation à grande échelle, il faudra partager l’état entre instances. La version locale reste disponible avec npm run dev.

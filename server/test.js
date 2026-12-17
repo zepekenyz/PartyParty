@@ -38,7 +38,16 @@ test(
     const first = await join(a, 0);
     assert.match((await join(b, 1, "j0")).error, /pris/);
     assert.match((await join(b, 0, "Autre")).error, /couleur/);
-    await join(b, 1);
+    assert.ok(
+      (
+        await cmd(b, "join", {
+          name: "J1",
+          face: faces[1],
+          color: colors[0],
+          autoColor: true,
+        })
+      ).id,
+    );
     assert.ok((await cmd(b, "choice")).error);
     const change = once(b, "state");
     a.disconnect();

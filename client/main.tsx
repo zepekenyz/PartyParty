@@ -371,7 +371,7 @@ function App() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            send("join", { code, name, face, color });
+            send("join", { code, name, face, color, autoColor: !pick });
           }}
         >
           <h2>Rejoins la partie</h2>
