@@ -1,6 +1,6 @@
 # PartyParty
 
-Jeu de soirée pour 2 à 8 joueurs. **Le Menteur** accepte 2 à 8 joueurs. **L’Imposteur**, **Qui a écrit ça ?** et **Téléphone Cassé** demandent 3 à 8 joueurs.
+Jeux de soirée pour 2 à 12 joueurs selon le jeu. **Le Village** accueille 5 à 12 joueurs. **Le Menteur** accepte 2 à 8 joueurs. **L’Imposteur**, **Qui a écrit ça ?** et **Téléphone Cassé** demandent 3 à 8 joueurs.
 
 ## Installation
 
@@ -83,7 +83,7 @@ Choisir **Le Menteur** puis **Lancer la partie** lorsque tous les joueurs sont p
 4. Le classement de manche affiche les gains et les totaux. Le podium final classe les joueurs par total. Les titres comptent les votes piégés, sans multiplicateur. Avec deux joueurs, il y a deux places sur le podium.
 5. Le bouton **Rejouer** de l’hôte relance les six manches à zéro avec tous les joueurs connectés, y compris les arrivants en attente. Il faut au moins deux personnes. **Retour au lobby** permet de choisir un autre jeu.
 
-Le nombre de places inclut les joueurs en attente, dans la limite de huit. Les places des participants restent réservées pendant la partie, même après une sortie explicite. Au lobby, le bouton de sortie libère la place. Les chronomètres continuent pendant les déconnexions. Une vibration est demandée aux changements de phase et à la révélation d’un piège subi, sous réserve de compatibilité du navigateur.
+Le nombre de places inclut les joueurs en attente, dans la limite de huit ou de douze pour Le Village. Les places des participants restent réservées pendant la partie, même après une sortie explicite. Au lobby, le bouton de sortie libère la place. Les chronomètres continuent pendant les déconnexions. Une vibration est demandée aux changements de phase et à la révélation d’un piège subi, sous réserve de compatibilité du navigateur.
 
 ### Brancher un jeu
 
@@ -107,3 +107,15 @@ Les salles sont conservées dans la mémoire de la fonction Node. Cette version 
 Dans `games/catalog.js`, modifier `SITE_NAME` pour renommer le site. Les packs et les fiches du catalogue regroupent les durées, les effectifs, les prix et les aperçus (GIF dans `client/public/apercus`). Le statut commercial pilote le badge, tandis que `playable` détermine les jeux accessibles en salle. Le Faussaire est une fiche provisoire sans module jouable.
 
 Sur téléphone tactile étroit, le code ouvre la manette existante. Le lien « Découvrir le site » ouvre la vitrine. La démo du Menteur utilise quatre joueurs fictifs en local. Les comptes, les pages légales et les liens sociaux sont provisoires.
+
+## Le Village
+
+Créer la salle et connecter au moins un téléphone. L’hôte compte comme joueur. Dans « Choisir un jeu », sélectionner **Le Village** pour ouvrir les places 9 à 12. Le QR code reste visible pendant le choix. Les autres jeux gardent leur plafond de huit joueurs.
+
+Sur Discord, partager uniquement l’onglet du plateau et son audio. Chaque personne ouvre la même adresse publique sur son téléphone et saisit le code. En local, utiliser le Wi-Fi et le QR code. Une adresse privée du réseau domestique ne fonctionne pas à distance.
+
+Dans « Réglages du Village », l’hôte peut ajuster la durée des étapes de nuit (15, 20, 30, 45 ou 60 secondes), le débat (1 à 5 minutes), la narration et la visibilité des rôles pour les morts. Les voix françaises, le son et les vibrations dépendent du navigateur. La nuit assombrit la page sans changer le réglage de luminosité du téléphone.
+
+Le serveur distribue les rôles au lancement. Les rôles spéciaux sont uniques, les places restantes reviennent aux villageois. La meute peut discuter pendant son étape. Les choix validés sont définitifs. Une absence ne déclenche aucune action automatique. Une nuit sans victime est possible. Si personne ne vote, il n’y a pas d’élimination. En cas de disparition simultanée de tous les joueurs, personne ne gagne.
+
+Les votes de couverture ne comptent pas. Le rôle d’un mort est public. Les amoureux de camps opposés gagnent ensemble s’ils restent les deux derniers en vie. Les morts se taisent mais un hôte éliminé conserve les commandes du débat et du retour au lobby.

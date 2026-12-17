@@ -1,3 +1,5 @@
+import * as village from "../games/village/views";
+import { Moon } from "lucide-react";
 import { SITE_NAME } from "../games/catalog";
 import { isMuted, flipSound, sound } from "./sound";
 
@@ -34,6 +36,8 @@ type Player = {
   queued?: boolean;
 };
 type Room = {
+  settings?: village.Settings;
+  capacity: number;
   requests: { id: string; name: string }[];
   code: string;
   players: Player[];
@@ -42,7 +46,12 @@ type Room = {
   count: number;
   game: string;
   url: string;
-  match?: menteur.Match | imposteur.Match | ecrit.Match | telephone.Match;
+  match?:
+    | village.Match
+    | menteur.Match
+    | imposteur.Match
+    | ecrit.Match
+    | telephone.Match;
 };
 const pathCode = () =>
   (
@@ -259,6 +268,11 @@ export default function App({ create = false }: { create?: boolean }) {
     )
       send("watch", { code });
   }, [code, online, id]);
+  const address =
+    room &&
+    (location.hostname === "localhost" || location.hostname === "127.0.0.1"
+      ? room.url
+      : location.origin) + "/join";
   const cards = (
     <div className="cards">
       {games.map((g, i) => (
@@ -269,8 +283,9 @@ export default function App({ create = false }: { create?: boolean }) {
           onClick={() => send("select", { game: g.id })}
         >
           <span aria-hidden>
-            {[<Drama />, <Fingerprint />, <PenLine />, <PhoneCall />][i] ??
-              g.icon}
+            {[<Drama />, <Fingerprint />, <PenLine />, <PhoneCall />, <Moon />][
+              i
+            ] ?? g.icon}
           </span>
           <div>
             {g.name}
@@ -280,6 +295,12 @@ export default function App({ create = false }: { create?: boolean }) {
           </div>
         </button>
       ))}
+      {!phone && room?.game === "village" && (
+        <div className="vJoin">
+          <QRCodeSVG size={240} value={address + "/" + room.code} />
+          <small>{room.code}</small>
+        </div>
+      )}
     </div>
   );
   const back = (
@@ -297,11 +318,7 @@ export default function App({ create = false }: { create?: boolean }) {
       p.name.toLowerCase() === name.trim().normalize().toLowerCase(),
   );
   const request = room?.requests?.[0];
-  const address =
-    room &&
-    (location.hostname === "localhost" || location.hostname === "127.0.0.1"
-      ? room.url
-      : location.origin) + "/join";
+
   return (
     <main className={phone ? "phone" : "tv"}>
       <Atmosphere />
@@ -380,9 +397,11 @@ export default function App({ create = false }: { create?: boolean }) {
               <h2>{room.code}</h2>
             </div>
             <div>
-              <h3>Joueurs · {players.length}/8</h3>
+              <h3>
+                Joueurs · {players.length}/{room.capacity}
+              </h3>
               <div className="slots">
-                {Array.from({ length: 8 }, (_, i) => {
+                {Array.from({ length: room.capacity }, (_, i) => {
                   const p = players[i];
                   return p ? (
                     <motion.article
@@ -425,7 +444,10 @@ export default function App({ create = false }: { create?: boolean }) {
           <section>
             <h2>Quel jeu ce soir ?</h2>
             {cards}
-            <p>L’hôte choisit sur son téléphone</p>
+            <p>
+              {room.code} · {players.length}/{room.capacity} joueurs · L’hôte
+              choisit sur son téléphone
+            </p>
           </section>
         ) : phase === "count" ? (
           <section>
@@ -436,7 +458,13 @@ export default function App({ create = false }: { create?: boolean }) {
           <section>
             {room.match ? (
               "kind" in room.match ? (
-                room.match.kind === "telephone-casse" ? (
+                room.match.kind === "village" ? (
+                  <village.Board
+                    match={room.match}
+                    mute={mute}
+                    code={room.code}
+                  />
+                ) : room.match.kind === "telephone-casse" ? (
                   <telephone.Board match={room.match} code={room.code} />
                 ) : room.match.kind === "qui-a-ecrit" ? (
                   <ecrit.Board match={room.match} code={room.code} />
@@ -546,7 +574,14 @@ export default function App({ create = false }: { create?: boolean }) {
             <>
               {room?.match ? (
                 "kind" in room.match ? (
-                  room.match.kind === "telephone-casse" ? (
+                  room.match.kind === "village" ? (
+                    <village.Remote
+                      match={room.match}
+                      id={me.id}
+                      host={host}
+                      send={send}
+                    />
+                  ) : room.match.kind === "telephone-casse" ? (
                     <telephone.Remote
                       online={online}
                       match={room.match}
@@ -591,13 +626,23 @@ export default function App({ create = false }: { create?: boolean }) {
           ) : (
             <>
               {host && phase === "choice" ? (
-                cards
+                <>
+                  {cards}
+                  {room?.settings && (
+                    <village.Config
+                      n={players.filter((x) => x.online).length}
+                      options={room.settings}
+                      send={send}
+                    />
+                  )}
+                </>
               ) : (
                 <div>
                   <h2>{room?.code}</h2>
                   <p>
                     {players.filter((p) => p.online && p.ready).length}/
-                    {players.filter((p) => p.online).length} prêts · {min} à 8
+                    {players.filter((p) => p.online).length} prêts · {min} à{" "}
+                    {room?.capacity}
                     joueurs
                   </p>
                   {!host && <p>En attente de l’hôte…</p>}

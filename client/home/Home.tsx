@@ -1,3 +1,4 @@
+import { Moon } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -169,6 +170,7 @@ function Modal({
   );
 }
 const art: Record<string, typeof Drama> = {
+  moon: Moon,
   masks: Drama,
   print: Fingerprint,
   messages: MessagesSquare,

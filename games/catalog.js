@@ -7,8 +7,12 @@ export const colors = [
   "#75caff",
   "#b99aff",
   "#fa91ff",
+  "#ff5465",
+  "#3fbaff",
+  "#e2ff41",
+  "#ffdab9",
 ];
-export const faces = Array.from("🐸🐙🦊🐼🐵🐯🐥🐨👽🤖");
+export const faces = Array.from("🐸🐙🦊🐼🐵🐯🐥🐨👽🤖🦁🦉");
 // Configuration partagée par la vitrine, les manettes et le serveur.
 export const SITE_NAME = "NOM_DU_SITE";
 export const packs = [
@@ -97,7 +101,24 @@ export const catalogue = [
     accent: "#ff9566",
     preview: "/apercus/telephone.gif",
   },
+  {
+    id: "village",
+    name: "Le Village",
+    pack: "bluff",
+    pitch: "La nuit, les loups chassent. Le jour, démasque-les.",
+    min: 5,
+    max: 12,
+    time: 30,
+    status: "free",
+    price: 0,
+    playable: true,
+    icon: "🌙",
+    art: "moon",
+    accent: "#a692ff",
+    preview: "/apercus/village.svg",
+  },
 ];
+export const maximum = (id) => games.find((g) => g.id === id)?.max ?? 8;
 export const games = catalogue.filter((g) => g.playable);
 export const minimum = (id) => games.find((g) => g.id === id)?.min ?? 2;
 export const gameName = (id) => catalogue.find((g) => g.id === id)?.name ?? "";

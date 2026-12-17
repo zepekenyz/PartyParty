@@ -1,0 +1,315 @@
+.tv .cards span {
+  height: min(10vw, 16vh);
+}
+.tv .cards {
+  font-size: min(2.2vw, 3.8vh);
+}
+.tv .slots:has(article:nth-child(9)) {
+  font-size: min(1.3vw, 2.1vh);
+}
+.phone .faces,
+.phone .colors {
+  grid-template-columns: repeat(6, 1fr);
+}
+.phone .colors button {
+  max-height: 36px;
+}
+.phone:has(.cards) .remote {
+  gap: 9px;
+}
+.phone:has(.cards) .cards {
+  gap: 6px;
+}
+.phone:has(.cards) .cards span {
+  height: 2.5em;
+}
+.vConfig {
+  background: #121228;
+  border: 1px solid #625693;
+  border-radius: 14px;
+  padding: 0.7rem;
+  text-align: left;
+}
+.vConfig summary {
+  cursor: pointer;
+  padding: 5px;
+}
+.vConfig label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  border-bottom: 1px solid #ffffff1a;
+}
+.vConfig select,
+.vConfig input {
+  width: auto;
+  accent-color: #ad86ff;
+  background: #262442;
+  border-radius: 10px;
+  padding: 8px;
+  font-size: 16px;
+}
+.vConfig input {
+  width: 24px;
+  height: 24px;
+}
+.vConfig strong {
+  color: #ffb975;
+}
+.vBoard {
+  width: 90vw;
+  padding: 10vh 0 7vh;
+}
+.vScene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 50% 20%,
+    #855273,
+    #292746 45%,
+    #080d1a 90%
+  );
+  overflow: hidden;
+}
+.vNight .vScene {
+  background: radial-gradient(
+    ellipse at 50% 12%,
+    #413573,
+    #121532 45%,
+    #040714 90%
+  );
+}
+.vScene:before {
+  content: "";
+  position: absolute;
+  top: 14vh;
+  left: 5vw;
+  width: 11vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(at 25% 35%, #fff9ec, #c6b7f4);
+  box-shadow: 0 0 7vw #bfaffb99;
+}
+.vScene:after {
+  content: "";
+  position: absolute;
+  inset: 25% -40% -30%;
+  background:
+    radial-gradient(ellipse at 30% 50%, #b1b8ff29, transparent 36%),
+    radial-gradient(ellipse at 80% 58%, #8ac7ff24, transparent 40%);
+  animation: vFog 16s ease-in-out infinite alternate;
+}
+@keyframes vFog {
+  to {
+    transform: translate(-15%, 8%);
+  }
+}
+.vOver,
+.vClock {
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  color: #a8e8ff;
+  font-variant-numeric: tabular-nums;
+}
+.vOver .vClock {
+  margin-left: 2em;
+}
+.vBoard h2 {
+  max-width: 65vw;
+  margin: 3vh auto;
+  font-size: min(4vw, 7vh);
+  text-shadow: 0 0 40px #d598ff5e;
+  animation: vAppear 0.8s both;
+}
+.vRoster,
+.vTargets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.vBoard .vRoster {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-size: min(1.7vw, 3vh);
+  gap: 1vw;
+}
+.vRoster > div {
+  background: #090c20cf;
+  padding: 0.65em;
+  border-radius: 14px;
+  border: 1px solid #c7bfff28;
+  overflow-wrap: anywhere;
+  animation: vAppear 0.5s backwards;
+}
+.vRoster small,
+.vRoster span,
+.vRemote small {
+  display: block;
+  color: #cecae5;
+  font-size: 0.85em;
+  margin-top: 0.3em;
+}
+.vRoster span {
+  animation: vAppear 0.45s backwards;
+  display: inline-block;
+  margin: 0.2em;
+}
+.vRoster .gone {
+  filter: grayscale(1);
+  opacity: 0.77;
+}
+.vRoster .fell {
+  border-color: #ff618d;
+  box-shadow: 0 0 30px #ff438422;
+  animation: vAppear 1s backwards;
+}
+.vHistory {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5em 2em;
+  font-size: 0.85em;
+  margin-top: 1.6em;
+}
+@keyframes vAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-13px) scale(0.96);
+  }
+}
+.phone:has(.vNight) {
+  background: #010105;
+}
+.phone:has(.vNight) .lights {
+  display: none;
+}
+.phone:has(.vNight) header,
+.phone:has(.vNight) .remote {
+  filter: brightness(0.58);
+}
+.vRemote {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.vRemote p {
+  margin: 0;
+}
+.vRemote .vRoster {
+  font-size: 14px;
+}
+.vRemote button {
+  min-height: 50px;
+  background: #1a1c36;
+  border: 1px solid #8476bc77;
+  color: #f1eeff;
+  font-size: 16px;
+  line-height: 1.25;
+  padding: 0.65em 0.4em;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.vRemote button:active {
+  background: #554082;
+}
+.vRemote .vSecret {
+  flex-direction: column;
+  gap: 5px;
+  min-height: 60px;
+  padding: 14px;
+  letter-spacing: 0;
+  overflow-wrap: normal;
+  transform-origin: center;
+}
+.vSecret:has(em) {
+  animation: vFlip .32s ease-out;
+}
+@keyframes vFlip {
+  from { transform: perspective(600px) rotateY(68deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vSecret:has(em) { animation: none; }
+}
+.vRemote .vSecret {
+  background: radial-gradient(ellipse at top, #35265b, #121428);
+  border: 1px solid #a088e0;
+  color: #e4d8ff;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.vRemote .vSecret em {
+  font-size: 52px;
+  display: block;
+  font-style: normal;
+}
+.vChat form {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 5px;
+  margin: 6px 0;
+}
+.vChat input {
+  min-width: 0;
+  font-size: 16px;
+}
+.vChat > div {
+  font-size: 14px;
+  max-height: 18dvh;
+  overflow: auto;
+  text-align: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vScene:after,
+  .vRoster > div,
+  .vRoster span,
+  .vBoard h2 {
+    animation: none !important;
+  }
+}
+
+.vScene svg {
+  position: absolute;
+  width: 100%;
+  height: 34vh;
+  bottom: 0;
+}
+.vBoard .vRoster {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.vBoard .vRoster > div {
+  width: 23%;
+}
+.vBoard .vHistory {
+  position: relative;
+  background: #0a0a19ba;
+  border-radius: 12px;
+  padding: 1em;
+}
+.vBoard .vClock {
+  display: inline;
+}
+.tv .cards .vJoin {
+  background: #fff;
+  border-radius: 10px;
+  padding: 0.45em;
+  width: fit-content;
+  justify-self: center;
+  align-self: center;
+}
+.vJoin svg {
+  width: min(12vw, 18vh);
+  height: auto;
+}
+.vJoin small {
+  color: #161528;
+  font-size: 1.55vw;
+  letter-spacing: 0.08em;
+}

@@ -121,5 +121,11 @@ test(
     await cmd(b, "back");
     for (let i = 2; i < 8; i++) assert.ok((await join(client(), i)).id);
     assert.match((await join(client(), 0)).error, /pleine/);
+    await cmd(b, "choice");
+    await cmd(b, "select", { game: "village" });
+    for (let i = 8; i < 12; i++) assert.ok((await join(client(), i)).id);
+    assert.match((await join(client(), 0)).error, /12 joueurs/);
+    assert.ok((await cmd(b, "select", { game: "imposteur" })).error);
+    assert.ok((await cmd(fresh, "settings", { options: {} })).error);
   },
 );

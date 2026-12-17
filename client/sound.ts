@@ -27,3 +27,5 @@ export function flipSound() {
   muted = !muted;
   return muted;
 }
+
+export const context = () => audio;

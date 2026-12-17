@@ -1,11 +1,14 @@
+import village from "../games/village/server.js";
+import { defaults, valid, deck } from "../games/village/rules.js";
 import { randomInt, randomUUID } from "node:crypto";
-import { games, faces, colors, minimum } from "../games/catalog.js";
+import { games, faces, colors, maximum, minimum } from "../games/catalog.js";
 import exemple from "../games/exemple/server.js";
 import menteur from "../games/le-menteur/server.js";
 import imposteur from "../games/imposteur/server.js";
 import ecrit from "../games/qui-a-ecrit/server.js";
 import telephone from "../games/telephone-casse/server.js";
 const modules = {
+  village,
   "telephone-casse": telephone,
   "qui-a-ecrit": ecrit,
   exemple,
@@ -14,7 +17,7 @@ const modules = {
 };
 export function setup(io, url, grace = 30000) {
   const rooms = new Map();
-  function publish(r) {
+  function publish(r, only) {
     // Les secrets de reprise restent sur le serveur et le téléphone concerné.
     const players = r.players.map(({ token, socket, away, ...p }) => ({
       ...p,
@@ -37,6 +40,11 @@ export function setup(io, url, grace = 30000) {
     }
     const state = {
       code: r.code,
+      capacity: Math.max(maximum(r.game), r.players.length),
+      settings:
+        r.game === "village" && r.phase === "choice"
+          ? (r.settings ?? defaults)
+          : undefined,
       players,
       host: r.host,
       phase: r.phase,
@@ -46,6 +54,7 @@ export function setup(io, url, grace = 30000) {
     };
     for (const sid of io.sockets.adapter.rooms.get(r.code) ?? []) {
       const socket = io.sockets.sockets.get(sid);
+      if (only && !only.includes(socket?.data.p?.id)) continue;
       socket?.emit("state", {
         ...state,
         requests:
@@ -164,11 +173,13 @@ export function setup(io, url, grace = 30000) {
               "imposteur",
               "le-menteur",
               "qui-a-ecrit",
+              "village",
               "telephone-casse",
             ].includes(r.game)
           )
             return fail("Partie déjà commencée.");
-          if (r.players.length >= 8) return fail("Salle pleine (8 joueurs).");
+          if (r.players.length >= maximum(r.game))
+            return fail("Salle pleine (" + maximum(r.game) + " joueurs).");
           const name =
             typeof a.name === "string" ? a.name.trim().normalize() : "";
           if (!name || name.length > 12)
@@ -249,6 +260,10 @@ export function setup(io, url, grace = 30000) {
       }
       if (
         [
+          "pick",
+          "save",
+          "brew",
+          "chat",
           "draft",
           "submit",
           "next",
@@ -276,7 +291,18 @@ export function setup(io, url, grace = 30000) {
         if (error) return fail(error);
         // Un brouillon est privé et ne déclenche aucune diffusion.
         if (a.type === "draft") return reply({});
-        publish(r);
+        const privateView = r.game === "village" ? r.session.view(p.id) : null;
+        if (
+          privateView &&
+          ["wolf", "witch", "seer", "cupid"].includes(privateView.phase)
+        )
+          publish(
+            r,
+            privateView.phase === "wolf" && privateView.pack
+              ? privateView.pack
+              : [p.id],
+          );
+        else publish(r);
         return reply({});
       }
       if (
@@ -291,14 +317,29 @@ export function setup(io, url, grace = 30000) {
       else {
         // L’autorité et les conditions de départ sont vérifiées à chaque commande.
         if (!p || p.id !== r.host) return fail("Seul l’hôte peut faire ça.");
-        if (a.type === "choice" && waiting) r.phase = "choice";
+        if (
+          a.type === "settings" &&
+          r.phase === "choice" &&
+          r.game === "village"
+        ) {
+          if (!valid(a.options)) return fail("Réglages invalides.");
+          r.settings = Object.fromEntries(
+            Object.keys(defaults).map((k) => [k, a.options[k]]),
+          );
+        } else if (a.type === "choice" && waiting) r.phase = "choice";
         else if (
           a.type === "select" &&
           r.phase === "choice" &&
           games.some((g) => g.id === a.game)
-        )
+        ) {
+          if (r.players.filter((x) => x.socket).length > maximum(a.game))
+            return fail(
+              "Ce jeu accepte au maximum " +
+                maximum(a.game) +
+                " joueurs connectés.",
+            );
           r.game = a.game;
-        else if (a.type === "back" && ["choice", "play"].includes(r.phase)) {
+        } else if (a.type === "back" && ["choice", "play"].includes(r.phase)) {
           r.session?.stop?.();
           if (!waiting)
             r.players.forEach((x) => {
@@ -318,6 +359,12 @@ export function setup(io, url, grace = 30000) {
             r.players.length >= minimum(r.game) &&
             r.players.every((x) => !x.socket || x.ready))
         ) {
+          const n = r.players.filter((x) => x.socket).length;
+          if (n > maximum(r.game)) return fail("Trop de joueurs pour ce jeu.");
+          if (r.game === "village" && deck(n, r.settings).length > n)
+            return fail(
+              "Retire des rôles ou reviens au lobby pour modifier la composition.",
+            );
           r.session?.stop?.();
           r.session = null;
           for (const x of r.players) x.queued = !x.socket;
@@ -345,6 +392,7 @@ export function setup(io, url, grace = 30000) {
                   })),
                 () => publish(r),
                 (id) => r.players.some((x) => x.id === id && x.socket),
+                r.settings,
               );
             }
             publish(r);
