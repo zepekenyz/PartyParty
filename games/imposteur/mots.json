@@ -1,0 +1,302 @@
+[
+  {
+    "mot": "Pizza",
+    "motImposteur": "Burger",
+    "categorie": "Nourriture"
+  },
+  {
+    "mot": "Crêpe",
+    "motImposteur": "Gaufre",
+    "categorie": "Nourriture"
+  },
+  {
+    "mot": "Glace",
+    "motImposteur": "Sorbet",
+    "categorie": "Nourriture"
+  },
+  {
+    "mot": "Croissant",
+    "motImposteur": "Brioche",
+    "categorie": "Nourriture"
+  },
+  {
+    "mot": "Café",
+    "motImposteur": "Chocolat",
+    "categorie": "Nourriture"
+  },
+  {
+    "mot": "Sushi",
+    "motImposteur": "Maki",
+    "categorie": "Nourriture"
+  },
+  {
+    "mot": "Spaghetti",
+    "motImposteur": "Nouilles",
+    "categorie": "Nourriture"
+  },
+  {
+    "mot": "Pomme",
+    "motImposteur": "Poire",
+    "categorie": "Nourriture"
+  },
+  {
+    "mot": "Fraise",
+    "motImposteur": "Framboise",
+    "categorie": "Nourriture"
+  },
+  {
+    "mot": "Couscous",
+    "motImposteur": "Tajine",
+    "categorie": "Nourriture"
+  },
+  {
+    "mot": "Plage",
+    "motImposteur": "Piscine",
+    "categorie": "Lieux"
+  },
+  {
+    "mot": "Cinéma",
+    "motImposteur": "Théâtre",
+    "categorie": "Lieux"
+  },
+  {
+    "mot": "École",
+    "motImposteur": "Université",
+    "categorie": "Lieux"
+  },
+  {
+    "mot": "Forêt",
+    "motImposteur": "Jungle",
+    "categorie": "Lieux"
+  },
+  {
+    "mot": "Musée",
+    "motImposteur": "Galerie",
+    "categorie": "Lieux"
+  },
+  {
+    "mot": "Gare",
+    "motImposteur": "Aéroport",
+    "categorie": "Lieux"
+  },
+  {
+    "mot": "Restaurant",
+    "motImposteur": "Cantine",
+    "categorie": "Lieux"
+  },
+  {
+    "mot": "Stade",
+    "motImposteur": "Gymnase",
+    "categorie": "Lieux"
+  },
+  {
+    "mot": "Hôtel",
+    "motImposteur": "Camping",
+    "categorie": "Lieux"
+  },
+  {
+    "mot": "Château",
+    "motImposteur": "Palais",
+    "categorie": "Lieux"
+  },
+  {
+    "mot": "Avion",
+    "motImposteur": "Hélicoptère",
+    "categorie": "Objets"
+  },
+  {
+    "mot": "Vélo",
+    "motImposteur": "Trottinette",
+    "categorie": "Objets"
+  },
+  {
+    "mot": "Téléphone",
+    "motImposteur": "Tablette",
+    "categorie": "Objets"
+  },
+  {
+    "mot": "Stylo",
+    "motImposteur": "Crayon",
+    "categorie": "Objets"
+  },
+  {
+    "mot": "Montre",
+    "motImposteur": "Horloge",
+    "categorie": "Objets"
+  },
+  {
+    "mot": "Canapé",
+    "motImposteur": "Fauteuil",
+    "categorie": "Objets"
+  },
+  {
+    "mot": "Écharpe",
+    "motImposteur": "Foulard",
+    "categorie": "Objets"
+  },
+  {
+    "mot": "Casque",
+    "motImposteur": "Écouteurs",
+    "categorie": "Objets"
+  },
+  {
+    "mot": "Four",
+    "motImposteur": "Micro-ondes",
+    "categorie": "Objets"
+  },
+  {
+    "mot": "Miroir",
+    "motImposteur": "Vitre",
+    "categorie": "Objets"
+  },
+  {
+    "mot": "Chat",
+    "motImposteur": "Tigre",
+    "categorie": "Animaux"
+  },
+  {
+    "mot": "Chien",
+    "motImposteur": "Loup",
+    "categorie": "Animaux"
+  },
+  {
+    "mot": "Dauphin",
+    "motImposteur": "Requin",
+    "categorie": "Animaux"
+  },
+  {
+    "mot": "Abeille",
+    "motImposteur": "Guêpe",
+    "categorie": "Animaux"
+  },
+  {
+    "mot": "Lapin",
+    "motImposteur": "Lièvre",
+    "categorie": "Animaux"
+  },
+  {
+    "mot": "Cheval",
+    "motImposteur": "Âne",
+    "categorie": "Animaux"
+  },
+  {
+    "mot": "Tortue",
+    "motImposteur": "Escargot",
+    "categorie": "Animaux"
+  },
+  {
+    "mot": "Crocodile",
+    "motImposteur": "Alligator",
+    "categorie": "Animaux"
+  },
+  {
+    "mot": "Hibou",
+    "motImposteur": "Chouette",
+    "categorie": "Animaux"
+  },
+  {
+    "mot": "Papillon",
+    "motImposteur": "Libellule",
+    "categorie": "Animaux"
+  },
+  {
+    "mot": "Médecin",
+    "motImposteur": "Infirmier",
+    "categorie": "Métiers"
+  },
+  {
+    "mot": "Pompier",
+    "motImposteur": "Policier",
+    "categorie": "Métiers"
+  },
+  {
+    "mot": "Boulanger",
+    "motImposteur": "Pâtissier",
+    "categorie": "Métiers"
+  },
+  {
+    "mot": "Acteur",
+    "motImposteur": "Réalisateur",
+    "categorie": "Métiers"
+  },
+  {
+    "mot": "Pilote",
+    "motImposteur": "Astronaute",
+    "categorie": "Métiers"
+  },
+  {
+    "mot": "Architecte",
+    "motImposteur": "Maçon",
+    "categorie": "Métiers"
+  },
+  {
+    "mot": "Professeur",
+    "motImposteur": "Éducateur",
+    "categorie": "Métiers"
+  },
+  {
+    "mot": "Chanteur",
+    "motImposteur": "Rappeur",
+    "categorie": "Métiers"
+  },
+  {
+    "mot": "Journaliste",
+    "motImposteur": "Photographe",
+    "categorie": "Métiers"
+  },
+  {
+    "mot": "Coiffeur",
+    "motImposteur": "Barbier",
+    "categorie": "Métiers"
+  },
+  {
+    "mot": "Netflix",
+    "motImposteur": "YouTube",
+    "categorie": "Culture pop"
+  },
+  {
+    "mot": "Instagram",
+    "motImposteur": "TikTok",
+    "categorie": "Culture pop"
+  },
+  {
+    "mot": "Spotify",
+    "motImposteur": "Deezer",
+    "categorie": "Culture pop"
+  },
+  {
+    "mot": "Manga",
+    "motImposteur": "Comics",
+    "categorie": "Culture pop"
+  },
+  {
+    "mot": "Marvel",
+    "motImposteur": "DC",
+    "categorie": "Culture pop"
+  },
+  {
+    "mot": "Batman",
+    "motImposteur": "Superman",
+    "categorie": "Culture pop"
+  },
+  {
+    "mot": "Mario",
+    "motImposteur": "Sonic",
+    "categorie": "Culture pop"
+  },
+  {
+    "mot": "Minecraft",
+    "motImposteur": "Roblox",
+    "categorie": "Culture pop"
+  },
+  {
+    "mot": "PlayStation",
+    "motImposteur": "Xbox",
+    "categorie": "Culture pop"
+  },
+  {
+    "mot": "Disney",
+    "motImposteur": "Pixar",
+    "categorie": "Culture pop"
+  }
+]

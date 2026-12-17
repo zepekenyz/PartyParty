@@ -1,0 +1,258 @@
+.ipBoard {
+  width: 88vw;
+  margin: 8vh auto 0;
+  overflow-wrap: anywhere;
+}
+.ipBrand {
+  position: absolute;
+  top: 3.1vw;
+  left: 30%;
+  right: 30%;
+  font-size: 1.28vw;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--cyan);
+}
+.ipBar,
+.ipBar strong,
+.ipRows > div,
+.ipPair,
+.ipPodium,
+.ipTitles,
+.ipTable > div > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+}
+.ipBar {
+  font-weight: 750;
+  margin: 0 auto 2vh;
+}
+.ipBar strong {
+  background: #071e2b;
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+  padding: 0.3em 0.7em;
+  border: 1px solid #4cecff55;
+  border-radius: 10px;
+  gap: 0.3em;
+}
+.ipBar .hot {
+  color: #ff70cd;
+}
+.ipBar svg {
+  width: 1.15em;
+  height: auto;
+}
+.ipScan {
+  margin: 3vh auto;
+  color: var(--lime);
+  width: 15vh;
+  height: auto;
+  filter: drop-shadow(0 0 16px #baff3866);
+  animation: ipPulse 1.8s ease-in-out infinite alternate;
+}
+@keyframes ipPulse {
+  to {
+    opacity: 0.55;
+    scale: 0.93;
+  }
+}
+.ipBoard h2 {
+  font-size: min(4.5vw, 7.5vh);
+}
+.ipBoard h3 {
+  font-size: min(3vw, 5vh);
+}
+.ipBoard em {
+  color: var(--lime);
+  font-style: normal;
+  font-size: 0.85em;
+}
+.ipTable,
+.ipRows {
+  display: grid;
+  gap: 0.6vh;
+  margin: 2.4vh auto 0;
+}
+.ipTable > div,
+.ipRows > div,
+.ipPair > div,
+.ipTitles > div,
+.ipChoices button,
+.ipSecret {
+  background: #101220ee;
+  border: 1px solid #ffffff26;
+  border-radius: 11px;
+}
+.ipTable > div {
+  display: grid;
+  grid-template-columns: 30% 35% 35%;
+  align-items: center;
+  min-height: 6.7vh;
+  font-size: min(1.7vw, 3vh);
+  font-weight: 700;
+  line-height: 1.08;
+}
+.ipTable > div:first-child {
+  background: none;
+  border: none;
+  min-height: 3vh;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.ipTable > div > div {
+  justify-content: flex-start;
+  padding-left: 1.1em;
+}
+.ipTable > div.current {
+  border-color: var(--lime);
+  background: #25331c;
+  box-shadow: 0 0 20px #bcff3822;
+}
+.ipTable .current > span,
+.ipTable svg {
+  color: var(--lime);
+}
+.ipName {
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.ipRows {
+  width: 68vw;
+}
+.ipRows > div {
+  justify-content: space-between;
+  font-size: min(1.95vw, 3.3vh);
+  padding: 0 1.2em;
+  min-height: 7vh;
+}
+.ipRows > div > * {
+  width: 40%;
+  text-align: left;
+}
+.ipRows > div > :last-child {
+  text-align: right;
+}
+.ipRows > div > :nth-child(2) {
+  width: 20%;
+  text-align: center;
+  color: var(--lime);
+}
+.ipPair {
+  margin: 6vh auto;
+  perspective: 1000px;
+}
+.ipPair > div {
+  width: 42vw;
+  padding: 2em 0.3em;
+  color: var(--cyan);
+  border-color: currentColor;
+}
+.ipPair > div + div {
+  color: #ff70cd;
+}
+.ipPair strong {
+  display: block;
+  font: 400 4vw/1.2 var(--display);
+  margin-top: 0.4em;
+  letter-spacing: -0.05em;
+}
+.ipBoard h2 svg {
+  display: inline;
+  vertical-align: -0.05em;
+  color: var(--lime);
+  width: 1em;
+  height: 1em;
+}
+.ipPodium {
+  align-items: flex-end;
+  margin: 5vh auto 2vh;
+}
+.ipPodium > div {
+  width: 24vw;
+  font-size: 2vw;
+}
+.ipPodium strong {
+  display: block;
+  margin: 0.4em auto;
+}
+.ipPodium b {
+  border-top: 3px solid;
+  background: linear-gradient(
+    color-mix(in srgb, currentColor 28%, transparent),
+    transparent
+  );
+  font-size: 3vw;
+}
+.ipPodium > div:nth-child(2) {
+  order: -1;
+}
+.ipTitles {
+  align-items: stretch;
+}
+.ipTitles > div {
+  width: 28vw;
+  color: var(--cyan);
+  padding: 0.8em;
+  font-size: 1.4vw;
+}
+.ipTitles strong {
+  display: block;
+  color: white;
+  margin: 0.4em auto;
+}
+.ipPad {
+  display: grid;
+  gap: clamp(10px, 2.4dvh, 24px);
+}
+.ipPad .ipBar {
+  margin: 0;
+  font-size: clamp(13px, 3.7vw, 18px);
+}
+.ipSecret {
+  padding: 1em;
+  color: var(--cyan);
+  font-weight: 700;
+}
+.phone .ipSecret h2 {
+  margin: 0.35em 0;
+  color: var(--lime);
+  font-size: clamp(24px, 8vw, 40px);
+  overflow-wrap: anywhere;
+}
+.ipSecret button {
+  margin: auto;
+  min-width: 55%;
+  color: white;
+  min-height: 44px;
+}
+.ipChoices {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ipChoices button {
+  padding: 0.35em;
+  min-height: clamp(56px, 10dvh, 90px);
+  font-size: clamp(14px, 4vw, 20px);
+}
+.ipPad p {
+  margin: 0.6em 0;
+}
+.ipPad form {
+  font-size: 1.03em;
+}
+@media (max-height: 650px) {
+  .ipSecret {
+    padding: 0.5em;
+  }
+  .ipPad {
+    gap: 9px;
+  }
+  .ipPad .secondary {
+    padding: 0.4em;
+  }
+}

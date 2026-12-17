@@ -1,0 +1,83 @@
+# PartyParty
+
+Jeu de soirée pour 2 à 8 joueurs. **Le Menteur** accepte 2 à 8 joueurs. **L’Imposteur** et **Qui a écrit ça ?** demandent 3 à 8 joueurs.
+
+## Installation
+
+Installer Node.js 24 avec npm, extraire le ZIP et ouvrir un terminal dans le dossier contenant package.json. Installer une fois avec `npm ci`. Puis lancer à chaque soirée avec une seule commande.
+
+```sh
+npm run dev
+```
+
+Sous PowerShell, utiliser npm.cmd à la place de npm si les scripts sont bloqués. Vite compile le client au démarrage. Express et Socket.io partagent ensuite le port 3001. Attendre les adresses dans le terminal. Arrêt avec Ctrl+C. Ce serveur de développement est destiné à un réseau privé de confiance. Ne pas l’exposer à Internet. Les salles restent en mémoire jusqu’à l’arrêt du serveur.
+
+## Essai à la maison
+
+1. Relier le PC et les téléphones au même réseau Wi-Fi. Brancher la TV en HDMI ou partager l’écran du PC. Ouvrir http://localhost:3001 et cliquer sur **Créer une partie**. Passer en plein écran avec F11 si souhaité.
+2. Scanner le QR avec chaque téléphone ou ouvrir l’adresse affichée, par exemple http://192.168.1.42:3001/join et saisir les quatre lettres. localhost sur un téléphone désigne le téléphone lui-même.
+3. Choisir un pseudo, un avatar et une couleur. Le premier arrivé reçoit la couronne. Pour simuler deux téléphones sur PC, utiliser deux profils de navigateur distincts. Deux onglets partagent le stockage et reprennent la même place.
+4. Appuyer sur **Je suis prêt** sur chaque appareil. L’hôte choisit une carte et lance la partie. Le plateau compte de 3 à 1. L’hôte revient au lobby avec son téléphone. Le bouton haut-parleur du plateau coupe les sons. La vibration dépend du navigateur et peut être indisponible en HTTP ou sur iPhone.
+5. Pour vérifier la reprise, couper le Wi-Fi jusqu’à détection de la déconnexion. L’avatar devient gris et la couronne passe au prochain joueur connecté. Au lobby, revenir avant deux minutes dans le même navigateur et confirmer sa disponibilité. Pendant les trois jeux, le serveur conserve les participants déconnectés jusqu’au podium et renvoie la phase en cours à la reconnexion. Le bouton de sortie libère immédiatement la place. Une salle sans joueur connecté expire après cinq minutes, même si le plateau reste ouvert.
+
+### Dépannage réseau
+
+Dans Windows, exécuter `ipconfig` et relever l’IPv4 de la carte Wi-Fi active. Si plusieurs interfaces existent, ouvrir directement le plateau sur http://IP_DU_PC:3001 en remplaçant IP_DU_PC par cette adresse. Le QR utilisera la même adresse. Autre possibilité sous PowerShell avant le lancement, définir `$env:LAN_IP="192.168.1.42"` avec la bonne IP. La variable PORT permet de changer le port. Vérifier le pare-feu Windows pour Node.js sur le réseau privé et éviter les réseaux invités qui isolent les appareils.
+
+## Développement
+
+- `npm test` vérifie les trois banques, la confidentialité, les délais, les manches, les points et les salles Socket.io.
+- `npm run build` vérifie TypeScript puis compile le client dans client/dist. Après compilation, npm start relance le serveur sans recompiler. Après modification du client, relancer npm run dev ou refaire npm run build puis actualiser le navigateur.
+- client/main.tsx contient les deux écrans React, la reprise de session et les commandes. client/style.css associe Tailwind et styles personnalisés.
+- server/index.js démarre le serveur. server/rooms.js contrôle les droits, les places et les transitions. Les commandes cmd reçoivent un accusé de réception et state diffuse une vue adaptée à chaque connexion. Ne jamais transmettre les jetons privés aux autres joueurs.
+
+## Qui a écrit ça ?
+
+De 3 à 8 joueurs, hôte compris. Le serveur choisit quatre questions sans répétition parmi les 60 entrées de catégorie classique dans games/qui-a-ecrit/questions.json.
+
+1. Chaque personne a 60 secondes pour écrire une réponse de 60 caractères maximum. Répondre sincèrement ou imiter un ami. Les avatars indiquent qui a validé. Même sans réponse, on vote à chaque devinette.
+2. Le plateau affiche chaque texte dans un ordre aléatoire. Tout le monde dispose de 20 secondes pour accuser quelqu’un d’autre. Le téléphone compare un reçu personnel au numéro aléatoire de la réponse, même si deux textes sont identiques. Seule la personne concernée voit le rappel de diversion. Le serveur ne transmet pas le lien entre un texte et un joueur avant la révélation.
+3. Les avatars des votants se placent sous leurs suspects, puis le plateau révèle l’auteur. Chaque bonne identification rapporte 500 points. L’auteur gagne 300 points par autre joueur qui s’est trompé. Le vote de diversion compte pour déterminer la personne la plus accusée, sans générer 300 points. Si un autre joueur arrive seul en tête, l’auteur gagne 500 points de bonus « Coup monté ». Les abstentions ne comptent pas. La quatrième manche double tous ces points.
+4. Le vote pour la réponse préférée dure au maximum 60 secondes et ne modifie pas les scores. Feuilleter les propositions avec les flèches puis toucher son choix. Les réponses personnelles sont exclues. En cas d’égalité, le serveur tire au sort parmi les réponses en tête. Sans vote, le podium s’affiche directement.
+5. Les titres distinguent les bonnes identifications reçues (« Le plus prévisible »), les coups montés (« Agent double ») et les bonnes identifications effectuées (« Sherlock »). L’hôte peut relancer une partie avec tous les joueurs connectés, y compris les arrivants en attente, ou retourner au lobby.
+
+Les vibrations signalent le début de chaque vote et la révélation de sa propre réponse. Leur disponibilité dépend du téléphone et du navigateur. Les textes restent en mémoire le temps de la partie. Les réponses sont anonymes pendant la devinette, puis attribuées publiquement. Éviter les informations privées.
+
+## L’Imposteur
+
+Sélectionner la carte **L’Imposteur** sur le téléphone de l’hôte. Il faut 3 à 8 joueurs prêts, hôte compris. Le plateau ne compte pas. Pour simuler trois manettes, utiliser trois profils de navigation indépendants.
+
+Chaque partie comporte cinq manches. Le serveur mélange les 60 paires de games/imposteur/mots.json et choisit leur sens au hasard. Il évite de donner deux fois de suite le rôle au même joueur et tire au sort parmi les joueurs connectés qui l’ont eu le moins souvent.
+
+1. Pendant huit secondes, chacun mémorise son mot. Le bouton Masquer protège des regards voisins. Les deux mots restent absents du plateau jusqu’au résultat.
+2. Deux tours se déroulent dans des ordres aléatoires. À ton tour, donne un seul mot de 20 caractères maximum en 30 secondes. Un indice qui contient un des deux mots est refusé. Un tour manqué ou déconnecté est passé. À la reconnexion, le joueur retrouve son mot et la phase en cours.
+3. Discuter à voix haute pendant une minute. L’hôte peut avancer au vote. Chacun a ensuite 30 secondes pour désigner une autre personne. Les votes sont dévoilés après clôture. En cas d’égalité en tête ou d’abstention générale, l’imposteur gagne.
+4. Si le groupe démasque l’imposteur, il a 20 secondes et un essai pour deviner le mot commun. Les majuscules, accents et pluriels simples sont tolérés. Le plateau révèle ensuite les deux mots.
+5. Chaque joueur ordinaire qui a identifié l’imposteur marque 500 points, même en cas d’égalité ou de victoire volée. Tous les joueurs ordinaires marquent 500 points supplémentaires si l’imposteur est désigné et échoue. L’imposteur marque 1 500 points s’il échappe au vote ou 1 000 s’il vole la victoire.
+
+Les titres récompensent le nombre de victoires en tant qu’imposteur, le nombre de votes corrects et le nombre de votes reçus. Au podium, l’hôte peut rejouer avec les personnes connectées, arrivants en attente inclus, ou revenir au lobby.
+
+Le module games/imposteur/server.js conserve les mots, les rôles, les bulletins et les délais. Chaque commande porte un identifiant d’étape pour écarter les envois tardifs. Seul le joueur démasqué reçoit la demande de deviner. Les manettes ne reçoivent pas la paire finale. Les vibrations de tour et de vote nécessitent un navigateur compatible.
+
+## Le Menteur
+
+Choisir **Le Menteur** puis **Lancer la partie** lorsque tous les joueurs sont prêts. Chaque partie utilise six questions différentes parmi les quarante du fichier games/le-menteur/questions.json. Chaque fiche contient une URL de vérification. Le domaine apparaît au moment de la solution.
+
+1. Inventer une réponse de 40 caractères maximum en 60 secondes. Les différences de casse, d’accents et d’espaces sont ignorées. La solution est refusée et le joueur peut réessayer pendant le temps restant. Les bluffs identiques sont réunis.
+2. Voter en 30 secondes. Tous les auteurs d’un même bluff le voient verrouillé. Sans réponse à temps, on attend la manche suivante. Si personne ne répond, la solution apparaît directement. Chaque phase de saisie se termine dès que tous les participants concernés ont validé.
+3. Découvrir les pièges, puis la solution. Trouver la vérité rapporte 1 000 points. Chaque auteur gagne 500 points par personne piégée, même en cas de réponse commune. Les points sont doublés à la sixième manche.
+4. Le classement de manche affiche les gains et les totaux. Le podium final classe les joueurs par total. Les titres comptent les votes piégés, sans multiplicateur. Avec deux joueurs, il y a deux places sur le podium.
+5. Le bouton **Rejouer** de l’hôte relance les six manches à zéro avec tous les joueurs connectés, y compris les arrivants en attente. Il faut au moins deux personnes. **Retour au lobby** permet de choisir un autre jeu.
+
+Le nombre de places inclut les joueurs en attente, dans la limite de huit. Un abandon explicite libère une place dans la salle mais conserve le score et les propositions déjà enregistrées pour la partie engagée. Les chronomètres continuent pendant les déconnexions. Une vibration est demandée aux changements de phase et à la révélation d’un piège subi, sous réserve de compatibilité du navigateur.
+
+### Brancher un jeu
+
+Créer un dossier sous games et une entrée dans games/catalog.js. Le dossier exemple illustre les deux vues statiques. Le dossier le-menteur montre le cycle complet et la séparation des données.
+
+- Inscrire le module serveur dans server/rooms.js. La fonction start reçoit la liste des joueurs avec identifiant, pseudo, couleur et avatar, puis une fonction de notification. Aucun jeton de reconnexion ne lui est transmis.
+- La session expose view(id) pour le plateau ou la manette, act(id, commande) pour les actions contrôlées, stop() pour libérer les minuteries et finished pour autoriser la revanche. Ajouter les commandes du futur jeu au gestionnaire cmd. Le serveur identifie le joueur par sa connexion.
+- Dans client/main.tsx, enregistrer Board et Remote et typer les données transmises pour le nouveau jeu. Le Menteur emploie un identifiant de manche pour refuser les anciennes validations. Le serveur conserve la solution, les auteurs et les votes jusqu’aux révélations. Seul client/dist est servi publiquement. Ne jamais importer les solutions dans les vues React.
+
+
+

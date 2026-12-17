@@ -1,0 +1,334 @@
+.lmBoard {
+  width: 88vw;
+  margin: 7vh auto 0;
+  overflow-wrap: anywhere;
+}
+.lmBoard .lmBrand {
+  position: absolute;
+  top: 3.1vw;
+  left: 30%;
+  right: 30%;
+  font-size: 1.28vw;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--cyan);
+}
+.lmBar,
+.lmBar strong,
+.lmFaces,
+.lmOptions > div,
+.lmNames,
+.lmPodium,
+.lmAwards,
+.lmRanks > div,
+.lmChoices button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+}
+.lmBar {
+  font-size: 1.5vw;
+  font-weight: 750;
+  margin-bottom: 3vh;
+}
+.lmBar strong {
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+  background: #071e2b;
+  border: 1px solid #4cecff55;
+  padding: 0.35em 0.8em;
+  border-radius: 10px;
+  gap: 0.35em;
+}
+.lmBar b,
+.lmBar .urgent {
+  color: #ff70cd;
+}
+.lmLabel {
+  color: var(--cyan);
+  font-weight: 850;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 1.1em;
+}
+.lmBoard h2 {
+  font-size: min(4vw, 7.3vh);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.lmBoard em,
+.lmPad em {
+  color: var(--lime);
+  font-style: normal;
+}
+.lmFaces {
+  margin: 5vh auto 3vh;
+  gap: 1vw;
+}
+.lmFaces > div {
+  width: 10vw;
+  font-size: 1.17vw;
+  font-weight: 700;
+}
+.lmFaces span {
+  position: relative;
+  display: block;
+  font-size: 3.6vw;
+}
+.lmFaces svg {
+  position: absolute;
+  width: 1.8vw;
+  height: auto;
+  background: var(--lime);
+  color: black;
+  border-radius: 100%;
+  right: 20%;
+  bottom: 8%;
+}
+.lmBoard.vote h2 {
+  font-size: min(2.55vw, 4.35vh);
+}
+.lmOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.3vh;
+  margin: 3vh 0;
+}
+.lmOptions > div,
+.lmChoices button,
+.lmRanks > div,
+.lmAwards > div {
+  background: var(--surface);
+  border: 1px solid #ffffff26;
+  border-radius: 12px;
+  padding: 0.7em;
+}
+.lmOptions > div,
+.lmChoices button {
+  justify-content: flex-start;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.lmOptions > div {
+  min-height: 12vh;
+  font-size: min(1.63vw, 2.95vh);
+  font-weight: 700;
+  line-height: 1.12;
+}
+.lmOptions b,
+.lmChoices b,
+.lmChoices svg {
+  color: var(--cyan);
+  flex: none;
+  letter-spacing: 0;
+}
+.lmOptions b {
+  font-size: 1.25em;
+}
+.lmBoard.vote p {
+  margin: 0;
+}
+.lmLie h2 {
+  color: #ff69c5;
+}
+.lmTruth h2 {
+  color: var(--lime);
+  animation: pulseTruth 1.4s ease-in-out infinite alternate;
+}
+.lmTruth:before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(ellipse, #c0ff381c, transparent 65%);
+  z-index: -1;
+}
+@keyframes pulseTruth {
+  to {
+    text-shadow: 0 0 34px #c0ff38aa;
+    transform: scale(1.035);
+  }
+}
+.lmNames {
+  margin: 1em auto;
+  flex-wrap: wrap;
+  font-size: 1.8vw;
+}
+.lmNames span {
+  font-weight: 750;
+}
+.lmRanks {
+  margin: 2.5vh auto;
+  width: 64vw;
+  display: grid;
+  gap: 0.55vh;
+}
+.lmRanks > div {
+  padding: 0.5vh 1em;
+  text-align: left;
+  height: 6.5vh;
+  font-size: min(1.72vw, 3.2vh);
+  font-weight: 750;
+}
+.lmRanks span {
+  margin-right: auto;
+}
+.lmRanks strong {
+  width: 7em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lmBoard.end h2 svg {
+  display: inline;
+  color: var(--lime);
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.08em;
+}
+.lmPodium {
+  align-items: flex-end;
+  margin: 3vh auto;
+}
+.lmPodium > div {
+  width: 23vw;
+  font-size: 1.9vw;
+  font-weight: 750;
+}
+.lmPodium span {
+  display: block;
+  font-size: 4vw;
+}
+.lmPodium strong {
+  display: block;
+  color: white;
+  margin: 0.25em;
+}
+.lmPodium b {
+  height: 9vh;
+  border-top: 3px solid;
+  background: linear-gradient(
+    color-mix(in srgb, currentColor 24%, transparent),
+    transparent
+  );
+  font-size: 3vw;
+}
+.lmPodium > div:first-child b {
+  height: 19vh;
+  color: var(--lime);
+}
+.lmPodium > div:nth-child(2) {
+  order: -1;
+}
+.lmPodium > div:nth-child(2) b {
+  height: 14vh;
+}
+.lmAwards > div {
+  width: 38vw;
+  color: var(--cyan);
+  font-size: 1.35vw;
+}
+.lmAwards strong {
+  display: block;
+  color: white;
+  font-size: 1.24em;
+}
+.lmPad {
+  display: grid;
+  gap: clamp(10px, 2dvh, 20px);
+}
+.phone .lmPad h2 {
+  font-size: clamp(19px, 5.6vw, 27px);
+  line-height: 1.24;
+  text-wrap: balance;
+}
+.phone .lmPad .lmBar {
+  font-size: clamp(12px, 3.4vw, 16px);
+  margin: 0;
+  gap: 0.7em;
+}
+.lmPad .lmBar b {
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lmPad .lmBar svg,
+.lmChoices svg {
+  width: 1.2em;
+  height: auto;
+}
+.lmPad form {
+  gap: 3dvh;
+}
+.lmPad > em {
+  font: 400 2.2em var(--display);
+}
+.lmChoices {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lmChoices button {
+  font-size: clamp(14px, 3.7vw, 18px);
+  line-height: 1.1;
+  padding: 0.55em;
+  gap: 0.4em;
+  min-height: clamp(52px, 9dvh, 85px);
+}
+.phone .lmChoices button[aria-pressed="true"] {
+  opacity: 1;
+  color: var(--lime);
+}
+.phone .remote h3[hidden] {
+  display: none;
+}
+@media (max-height: 680px) {
+  .lmChoices button {
+    font-size: 13px;
+    padding: 0.28em;
+    min-height: 46px;
+  }
+  .lmPad {
+    gap: 7px;
+  }
+}
+
+.lmBar strong {
+  font-size: inherit;
+  margin: 0;
+}
+.lmBoard .lmRanks strong {
+  color: var(--cyan);
+}
+.lmPad .lmBar strong {
+  font-size: 14px;
+}
+.lmChoices button:only-child {
+  grid-column: span 2;
+}
+.lmChoices:has(button:nth-child(7)) button {
+  font-size: clamp(12px, 3.55vw, 16px);
+  min-height: clamp(44px, 8.5dvh, 75px);
+  padding: 0.35em;
+}
+.lmPad .lmChoices button:disabled:not([aria-pressed="true"]) {
+  filter: grayscale(1);
+}
+@media (max-height: 660px) {
+  .phone .remote:has(.lmChoices) h3 {
+    display: none;
+  }
+  .lmChoices:has(button:nth-child(7)) button {
+    padding: 0.2em;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .lmBoard.question h2 {
+    font-size: 6.5vh;
+  }
+  .lmBoard .lmFaces {
+    margin: 2vh 0;
+  }
+  .lmBoard.question p {
+    margin: 2vh 0;
+  }
+}
