@@ -107,7 +107,7 @@ function start(roster, notify, online = () => true) {
       change("show");
     } else begin();
   }
-  function advance() {
+  function revealNext() {
     if (phase === "compare") {
       if (++chain === n) {
         change("end");
@@ -121,12 +121,21 @@ function start(roster, notify, online = () => true) {
       change("show");
     }
   }
+  function advance() {
+    const present = players.filter((p) => online(p.id));
+    if (!present.length) return;
+    if (
+      ["write", "draw", "describe"].includes(phase) &&
+      present.every((p) => done.has(p.id))
+    )
+      return finish();
+  }
   function act(id, a, host) {
     if ((index(id) < 0 && !(host && a.type === "next")) || a.step !== step)
       return "Cette étape est terminée.";
     if (["show", "compare"].includes(phase)) {
       if (host && a.type === "next") {
-        advance();
+        revealNext();
         return;
       }
       if (
@@ -162,7 +171,7 @@ function start(roster, notify, online = () => true) {
     drafts.set(id, v);
     if (a.type === "submit") {
       done.add(id);
-      if (done.size === n) finish();
+      advance();
     }
   }
   function awards() {
@@ -226,6 +235,7 @@ function start(roster, notify, online = () => true) {
   return {
     view,
     act,
+    disconnect: advance,
     stop,
     get finished() {
       return phase === "end";

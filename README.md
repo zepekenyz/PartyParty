@@ -18,7 +18,9 @@ Sous PowerShell, utiliser npm.cmd à la place de npm si les scripts sont bloqué
 2. Scanner le QR avec chaque téléphone ou ouvrir l’adresse affichée, par exemple http://192.168.1.42:3001/join et saisir les quatre lettres. localhost sur un téléphone désigne le téléphone lui-même.
 3. Choisir un pseudo, un avatar et une couleur. Le premier arrivé reçoit la couronne. Pour simuler deux téléphones sur PC, utiliser deux profils de navigateur distincts. Deux onglets partagent le stockage et reprennent la même place.
 4. Appuyer sur **Je suis prêt** sur chaque appareil. L’hôte choisit une carte et lance la partie. Le plateau compte de 3 à 1. L’hôte revient au lobby avec son téléphone. Le bouton haut-parleur du plateau coupe les sons. La vibration dépend du navigateur et peut être indisponible en HTTP ou sur iPhone.
-5. Pour vérifier la reprise, couper le Wi-Fi jusqu’à détection de la déconnexion. L’avatar devient gris et la couronne passe au prochain joueur connecté. Au lobby, revenir avant deux minutes dans le même navigateur et confirmer sa disponibilité. Pendant les quatre jeux, le serveur conserve les participants déconnectés jusqu’au podium et renvoie la phase en cours à la reconnexion. Le bouton de sortie libère immédiatement la place. Une salle sans joueur connecté expire après cinq minutes, même si le plateau reste ouvert.
+5. En pleine manche, fermer la manette puis rouvrir l’accueil ou /join dans le même navigateur. Le code et le jeton privé sont enregistrés dans localStorage. La manette retrouve son adresse /join/ABCD, son identité, ses points et la phase en cours. L’avatar devient gris pendant l’absence. L’hôte dispose de 30 secondes après détection de la déconnexion avant la transmission du rôle. Une salle sans aucun joueur connecté expire après 15 minutes.
+6. Sur un autre navigateur, saisir le code et le même pseudo, puis demander à reprendre la place. L’hôte vérifie la demande et peut la refuser ou l’accepter dans la minute. L’accord invalide l’ancien jeton. Si l’hôte est absent, attendre le transfert à un autre joueur connecté. Sans joueur habilité, aucune reprise sans jeton n’est possible.
+7. Le navigateur décide de l’affichage et du libellé de l’avertissement de sortie. Tester aussi le passage en arrière-plan et le verrouillage sur l’appareil cible.
 
 ### Dépannage réseau
 
@@ -81,7 +83,7 @@ Choisir **Le Menteur** puis **Lancer la partie** lorsque tous les joueurs sont p
 4. Le classement de manche affiche les gains et les totaux. Le podium final classe les joueurs par total. Les titres comptent les votes piégés, sans multiplicateur. Avec deux joueurs, il y a deux places sur le podium.
 5. Le bouton **Rejouer** de l’hôte relance les six manches à zéro avec tous les joueurs connectés, y compris les arrivants en attente. Il faut au moins deux personnes. **Retour au lobby** permet de choisir un autre jeu.
 
-Le nombre de places inclut les joueurs en attente, dans la limite de huit. Un abandon explicite libère une place dans la salle mais conserve le score et les propositions déjà enregistrées pour la partie engagée. Les chronomètres continuent pendant les déconnexions. Une vibration est demandée aux changements de phase et à la révélation d’un piège subi, sous réserve de compatibilité du navigateur.
+Le nombre de places inclut les joueurs en attente, dans la limite de huit. Les places des participants restent réservées pendant la partie, même après une sortie explicite. Au lobby, le bouton de sortie libère la place. Les chronomètres continuent pendant les déconnexions. Une vibration est demandée aux changements de phase et à la révélation d’un piège subi, sous réserve de compatibilité du navigateur.
 
 ### Brancher un jeu
 

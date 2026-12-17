@@ -9,7 +9,7 @@
   },
   "rewrites": [
     {
-      "source": "/join",
+      "source": "/join/:path*",
       "destination": "/index.html"
     }
   ]

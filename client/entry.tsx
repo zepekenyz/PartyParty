@@ -12,7 +12,8 @@ const App = lazy(() => import("./main"));
 function Entry() {
   const [create, start] = useState(false);
   if (
-    location.pathname === "/join" ||
+    /^\/join(?:\/|$)/.test(location.pathname) ||
+    localStorage.getItem("partyRoom") ||
     create ||
     sessionStorage.getItem("board")
   )

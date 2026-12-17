@@ -518,3 +518,49 @@ main > form label:first-of-type input {
     transition: none !important;
   }
 }
+
+.seatRequest,
+.awayList {
+  position: fixed;
+  z-index: 90;
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 95vw;
+}
+.seatRequest {
+  top: 3.8rem;
+  background: #1a1531;
+  border: 1px solid #69efff;
+  box-shadow: 0 6px 25px #0009;
+  border-radius: 16px;
+  padding: 1rem;
+  text-align: center;
+}
+.seatRequest button {
+  min-height: 48px;
+  color: white;
+  padding: 0 1rem;
+  margin: 4px;
+  background: #38364b;
+  border-radius: 10px;
+}
+.seatRequest button:last-child {
+  background: #c4ff55;
+  color: #120c22;
+}
+.awayList {
+  bottom: 0.45rem;
+  pointer-events: none;
+  filter: grayscale(1);
+}
+.awayList span {
+  background: #141421ed;
+  color: #ddd;
+  padding: 0.32rem 0.7rem;
+  border-radius: 10px;
+}

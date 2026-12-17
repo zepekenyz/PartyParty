@@ -16,7 +16,7 @@ function leaders(values) {
   return [...totals.keys()].filter((k) => totals.get(k) === max);
 }
 export default { start };
-function start(roster, notify) {
+function start(roster, notify, online = () => true) {
   if (roster.length < 3 || roster.length > 8)
     throw Error("Il faut entre 3 et 8 joueurs.");
   const players = roster.map(({ id, name, face, color }) => ({
@@ -123,6 +123,19 @@ function start(roster, notify) {
   function end() {
     enter("end", 0);
   }
+  function advance() {
+    const present = players.filter((p) => online(p.id));
+    if (!present.length) return;
+    if (["question"].includes(phase) && present.every((p) => answers.has(p.id)))
+      return prepare();
+    if (["guess"].includes(phase) && present.every((p) => votes.has(p.id)))
+      return ballots();
+    if (
+      ["favorite"].includes(phase) &&
+      present.every((p) => !eligible(p.id) || votes.has(p.id))
+    )
+      return decide();
+  }
   function act(id, a) {
     if (!find(id) || step !== a.step || Date.now() >= until)
       return "Cette action n’est plus disponible.";
@@ -134,7 +147,7 @@ function start(roster, notify) {
       if (!text.replace(/\p{Cf}/gu, "") || [...text].length > 60)
         return "Écris une réponse de 1 à 60 caractères.";
       answers.set(id, { key: randomUUID(), text, author: id, turn });
-      if (answers.size === players.length) prepare();
+      advance();
     } else if (
       phase === "guess" &&
       a.type === "vote" &&
@@ -143,7 +156,7 @@ function start(roster, notify) {
       a.target !== id
     ) {
       votes.set(id, a.target);
-      if (votes.size === players.length) ballots();
+      advance();
     } else if (
       phase === "favorite" &&
       a.type === "favorite" &&
@@ -151,7 +164,7 @@ function start(roster, notify) {
       archive.some((x) => x.key === a.key && x.author !== id)
     ) {
       votes.set(id, a.key);
-      if (players.every((p) => !eligible(p.id) || votes.has(p.id))) decide();
+      advance();
     } else return "Vote ou réponse impossible, ou déjà enregistré.";
   }
   // Liste blanche par phase. Deux textes identiques ont toujours deux reçus différents.
@@ -202,6 +215,7 @@ function start(roster, notify) {
   return {
     view,
     act,
+    disconnect: advance,
     stop,
     get finished() {
       return phase === "end";

@@ -90,7 +90,7 @@ function CodeForm() {
       className="ppCode"
       onSubmit={(e) => {
         e.preventDefault();
-        if (code.length === 4) location.assign("/join?code=" + code);
+        if (code.length === 4) location.assign("/join/" + code);
       }}
     >
       <h2>Rejoindre une partie</h2>

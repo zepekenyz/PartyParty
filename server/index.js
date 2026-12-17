@@ -20,7 +20,9 @@ const ip =
 setup(io, "http://" + ip + ":" + port);
 // Seul le client compilé est public. Les réponses et modules serveur restent privés.
 app.use(express.static("client/dist"));
-app.get("/join", (_, res) => res.sendFile(resolve("client/dist/index.html")));
+app.get(["/join", "/join/:code"], (_, res) =>
+  res.sendFile(resolve("client/dist/index.html")),
+);
 http.listen(port, "0.0.0.0", () =>
   console.log(
     "Écran : http://localhost:" + port,

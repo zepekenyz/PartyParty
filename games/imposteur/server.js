@@ -110,7 +110,8 @@ function start(roster, notify, online = () => true) {
     selected = leaders.length === 1 ? leaders[0].id : null;
     enter("ballots", 1800 + votes.size * 650, () =>
       enter("verdict", 3500, () => {
-        if (selected === spy) enter("guess", 20000, () => finish(false));
+        if (selected === spy && online(spy))
+          enter("guess", 20000, () => finish(false));
         else finish(false);
       }),
     );
@@ -135,6 +136,12 @@ function start(roster, notify, online = () => true) {
       enter("scores", 6000, () => (turn === 5 ? enter("end", 0) : round())),
     );
   }
+  function advance() {
+    const present = players.filter((p) => online(p.id));
+    if (!present.length) return;
+    if (["vote"].includes(phase) && present.every((p) => votes.has(p.id)))
+      return tally();
+  }
   function act(id, a, isHost = false) {
     if (!find(id) || !online(id) || step !== a.step || Date.now() >= until)
       return "Cette action n’est plus disponible.";
@@ -155,7 +162,7 @@ function start(roster, notify, online = () => true) {
       a.target !== id
     ) {
       votes.set(id, a.target);
-      if (votes.size === players.length) tally();
+      advance();
     } else if (phase === "guess" && id === spy && a.type === "guess") {
       if (!normalized(text) || text.length > 60) return "Entre un mot.";
       finish(sameWord(text, common));
@@ -163,6 +170,8 @@ function start(roster, notify, online = () => true) {
   }
   function disconnect(id) {
     if (phase === "clue" && orders[slot].id === id) nextClue();
+    else if (phase === "guess" && id === spy) finish(false);
+    else advance();
   }
   // Construire chaque message par liste blanche. Le plateau n'a aucun identifiant.
   function view(id) {

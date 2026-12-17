@@ -15,7 +15,7 @@ const clean = (s) =>
     .toLowerCase()
     .replace(/[\p{M}\p{Cf}\s]/gu, "");
 export default { start };
-function start(roster, notify) {
+function start(roster, notify, online = () => true) {
   const deck = shuffle(questions).slice(0, 6);
   const players = roster.map(({ id, name, color, face }) => ({
     id,
@@ -101,6 +101,17 @@ function start(roster, notify) {
     players.forEach((p) => (p.total += p.gain));
     enter("scores", 6500, () => (turn === 6 ? enter("end", 0) : round()));
   }
+  function advance() {
+    const present = players.filter((p) => online(p.id));
+    if (!present.length) return;
+    if (["question"].includes(phase) && present.every((p) => answers.has(p.id)))
+      return vote();
+    if (
+      ["vote"].includes(phase) &&
+      present.every((p) => !answers.has(p.id) || votes.has(p.id))
+    )
+      return reveal();
+  }
   function act(id, a) {
     if (!find(id)) return "Tu joueras à la prochaine partie.";
     if (a.roundId !== roundId || Date.now() >= until)
@@ -115,7 +126,7 @@ function start(roster, notify) {
       if (clean(text) === clean(question.reponse))
         return "C'est la vraie réponse ! Invente autre chose";
       answers.set(id, text);
-      if (answers.size === players.length) vote();
+      advance();
     } else if (
       phase === "vote" &&
       a.type === "vote" &&
@@ -125,7 +136,7 @@ function start(roster, notify) {
       const o = options.find((o) => o.id === a.option);
       if (!o || o.authors.includes(id)) return "Choisis une autre réponse.";
       votes.set(id, o.id);
-      if (votes.size === answers.size) reveal();
+      advance();
     } else return "Action indisponible ou déjà validée.";
   }
   // Ne jamais envoyer la pioche, les votes privés ni la solution à l'avance.
@@ -155,6 +166,7 @@ function start(roster, notify) {
   return {
     view,
     act,
+    disconnect: advance,
     stop,
     get finished() {
       return phase === "end";

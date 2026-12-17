@@ -34,6 +34,7 @@ type Player = {
   queued?: boolean;
 };
 type Room = {
+  requests: { id: string; name: string }[];
   code: string;
   players: Player[];
   phase: string;
@@ -43,7 +44,14 @@ type Room = {
   url: string;
   match?: menteur.Match | imposteur.Match | ecrit.Match | telephone.Match;
 };
-const phone = location.pathname === "/join",
+const pathCode = () =>
+  (
+    location.pathname.match(/^\/join\/([A-Za-z]{4})\/?$/)?.[1] ||
+    new URLSearchParams(location.search).get("code")
+  )?.toUpperCase();
+const phone =
+    location.pathname.startsWith("/join") ||
+    (!sessionStorage.getItem("board") && !!localStorage.getItem("partyRoom")),
   socket = io({
     autoConnect: false,
     ...(location.protocol === "https:"
@@ -54,12 +62,13 @@ const phone = location.pathname === "/join",
         }
       : {}),
   });
-const qr = new URLSearchParams(location.search).get("code")?.toUpperCase();
+const qr = pathCode();
 const saved = localStorage.getItem("partyRoom") || "";
 export default function App({ create = false }: { create?: boolean }) {
   const [room, setRoom] = useState<Room>(),
     [id, identify] = useState(""),
     [code, setCode] = useState(qr || saved),
+    [asking, ask] = useState(false),
     [name, setName] = useState(""),
     [face, setFace] = useState(faces[0]),
     [pick, setPick] = useState(""),
@@ -77,8 +86,19 @@ export default function App({ create = false }: { create?: boolean }) {
     identify("");
     setRoom(undefined);
     err(message);
-    if (phone) localStorage.removeItem("partyRoom");
-    else sessionStorage.removeItem("board");
+    if (phone) {
+      if (!pathCode() || pathCode() === localStorage.getItem("partyRoom"))
+        localStorage.removeItem("partyRoom");
+    } else sessionStorage.removeItem("board");
+  }
+  function restore(res: { code: string; token: string; id: string }) {
+    connect(true);
+    identify(res.id);
+    history.replaceState(null, "", "/join/" + res.code);
+    setCode(res.code);
+    localStorage.setItem("seat" + res.code, res.token);
+    localStorage.setItem("partyRoom", res.code);
+    err("");
   }
   function send(type: string, data = {}, quiet = false) {
     if (!socket.connected) return;
@@ -91,14 +111,21 @@ export default function App({ create = false }: { create?: boolean }) {
           if (quiet) return;
           if (type === "resume" || type === "watch") {
             if (type === "resume") {
+              connect(true);
               const old = (data as { code: string }).code;
               localStorage.removeItem("seat" + old);
+              if (!location.pathname.startsWith("/join")) {
+                localStorage.removeItem("partyRoom");
+                location.reload();
+                return;
+              }
               send("watch", { code: old });
             }
             reset(quiet ? "" : res.error);
           } else err(res.error);
           return;
         }
+        if (type === "recover") ask(true);
         if (type === "create") sessionStorage.setItem("board", res.code);
         if (type === "leave") {
           localStorage.removeItem("seat" + code);
@@ -107,12 +134,10 @@ export default function App({ create = false }: { create?: boolean }) {
           history.replaceState(null, "", "/join");
         }
         if (res.id) {
-          identify(res.id);
-          const key = (data as { code: string }).code;
-          history.replaceState(null, "", "/join?code=" + key);
-          setCode(key);
-          localStorage.setItem("partyRoom", key);
-          localStorage.setItem("seat" + key, res.token);
+          restore({
+            ...res,
+            code: res.code || (data as { code: string }).code,
+          });
           if (type === "join") navigator.vibrate?.(80);
         }
       },
@@ -139,30 +164,89 @@ export default function App({ create = false }: { create?: boolean }) {
       setRoom(r);
     });
     socket.on("connect", () => {
-      connect(true);
       if (pending) {
+        connect(true);
         pending = false;
         send("create");
         return;
       }
       const key = phone
-        ? new URLSearchParams(location.search).get("code")?.toUpperCase() ||
-          localStorage.getItem("partyRoom")
+        ? pathCode() || localStorage.getItem("partyRoom")
         : sessionStorage.getItem("board");
+      if (!phone || !key || !localStorage.getItem("seat" + key)) connect(true);
       if (key) {
         const token = phone && localStorage.getItem("seat" + key);
         send(token ? "resume" : "watch", { code: key, token });
       }
     });
-    socket.on("disconnect", () => connect(false));
+    socket.on("disconnect", () => {
+      connect(false);
+      ask(false);
+    });
+    socket.on("recovery", (res) => {
+      ask(false);
+      if (res.error) err(res.error);
+      else restore(res);
+    });
+    socket.on("connect_error", () => connect(false));
     socket.on("expired", () => reset("Salle expirée."));
+    let replaced = false;
     socket.on("replaced", () => {
+      replaced = true;
+      socket.disconnect();
+      connect(true);
       identify("");
       setRoom(undefined);
       err("Manette ouverte dans un autre onglet.");
     });
+    // Une connexion peut sembler ouverte au réveil alors que le serveur l’a déjà fermée.
+    function wake() {
+      if (document.hidden || replaced) return;
+      if (!socket.connected) {
+        socket.connect();
+        return;
+      }
+      const transport = socket.id;
+      if (localStorage.getItem("partyRoom")) connect(false);
+      socket
+        .timeout(4000)
+        .emit(
+          "cmd",
+          { type: "sync" },
+          (timeout: Error | null, res: { error?: string }) => {
+            if (
+              socket.id === transport &&
+              !replaced &&
+              (timeout || (res?.error && localStorage.getItem("partyRoom")))
+            )
+              socket.disconnect().connect();
+            else if (socket.id === transport) connect(true);
+          },
+        );
+    }
+    if (phone) {
+      window.addEventListener("pagehide", () => socket.disconnect());
+      window.addEventListener("pageshow", wake);
+      window.addEventListener("online", wake);
+      document.addEventListener("visibilitychange", wake);
+    }
     socket.connect();
   }, []);
+  useEffect(() => {
+    if (
+      !phone ||
+      !id ||
+      !["play", "count"].includes(phase || "") ||
+      room?.match?.phase === "end"
+    )
+      return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "Tu es en pleine partie, tu veux vraiment quitter ?";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [phase, id, room?.match?.phase]);
   // Observer les couleurs disponibles avant de réserver une place.
   useEffect(() => {
     if (
@@ -204,7 +288,15 @@ export default function App({ create = false }: { create?: boolean }) {
     </button>
   );
   const ready =
-    players.length >= min && players.every((p) => p.ready && p.online);
+    players.filter((p) => p.online).length >= min &&
+    players.every((p) => !p.online || p.ready);
+  const absent = players.find(
+    (p) =>
+      room?.code === code &&
+      !p.online &&
+      p.name.toLowerCase() === name.trim().normalize().toLowerCase(),
+  );
+  const request = room?.requests?.[0];
   const address =
     room &&
     (location.hostname === "localhost" || location.hostname === "127.0.0.1"
@@ -244,6 +336,32 @@ export default function App({ create = false }: { create?: boolean }) {
           {online ? error : "Connexion en cours…"}
         </aside>
       )}
+      {request && (!phone || host) && (
+        <div className="seatRequest" role="status">
+          {request.name} demande à reprendre sa place.
+          {host && (
+            <div>
+              <button onClick={() => send("deny", { id: request.id })}>
+                Refuser
+              </button>
+              <button onClick={() => send("approve", { id: request.id })}>
+                Valider
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      {!phone && phase !== "lobby" && (
+        <div className="awayList">
+          {players
+            .filter((p) => !p.online)
+            .map((p) => (
+              <span key={p.id}>
+                {p.face} {p.name} · Absent
+              </span>
+            ))}
+        </div>
+      )}
       {!phone ? (
         !room ? (
           <section>
@@ -256,7 +374,7 @@ export default function App({ create = false }: { create?: boolean }) {
           <section className="lobby">
             <div className="panel">
               <p>Scanne pour rejoindre</p>
-              <QRCodeSVG size={256} value={address + "?code=" + room.code} />
+              <QRCodeSVG size={256} value={address + "/" + room.code} />
               <strong>{address?.replace(/^https?:\/\//, "")}</strong>
               <small>CODE DE SALLE</small>
               <h2>{room.code}</h2>
@@ -282,7 +400,7 @@ export default function App({ create = false }: { create?: boolean }) {
                         {p.id === room.host && <Crown className="host" />}
                         <small>
                           {!p.online ? (
-                            "Déconnecté"
+                            "Absent"
                           ) : p.ready ? (
                             <span className="ready">✓ Prêt</span>
                           ) : (
@@ -340,7 +458,8 @@ export default function App({ create = false }: { create?: boolean }) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            send("join", { code, name, face, color, autoColor: !pick });
+            if (absent) send("recover", { id: absent.id });
+            else send("join", { code, name, face, color, autoColor: !pick });
           }}
         >
           <h2>Rejoins la partie</h2>
@@ -369,44 +488,54 @@ export default function App({ create = false }: { create?: boolean }) {
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          <div>
-            Avatar
-            <div className="faces">
-              {faces.map((f) => (
-                <button
-                  type="button"
-                  key={f}
-                  aria-pressed={face === f}
-                  onClick={() => setFace(f)}
-                >
-                  {f}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            Couleur
-            <div className="colors">
-              {colors.map((c, i) => (
-                <button
-                  type="button"
-                  aria-label={"Couleur " + (i + 1)}
-                  key={c}
-                  disabled={!free.includes(c)}
-                  style={{ background: c }}
-                  onClick={() => setPick(c)}
-                >
-                  {color === c && <Check />}
-                </button>
-              ))}
-            </div>
-          </div>
-          <button className="cta" disabled={!online}>
-            Rejoindre
+          {absent ? (
+            <p>Tu es {absent.name} ?</p>
+          ) : (
+            <>
+              <div>
+                Avatar
+                <div className="faces">
+                  {faces.map((f) => (
+                    <button
+                      type="button"
+                      key={f}
+                      aria-pressed={face === f}
+                      onClick={() => setFace(f)}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                Couleur
+                <div className="colors">
+                  {colors.map((c, i) => (
+                    <button
+                      type="button"
+                      aria-label={"Couleur " + (i + 1)}
+                      key={c}
+                      disabled={!free.includes(c)}
+                      style={{ background: c }}
+                      onClick={() => setPick(c)}
+                    >
+                      {color === c && <Check />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+          <button className="cta" disabled={!online || asking}>
+            {asking
+              ? "En attente de l’hôte…"
+              : absent
+                ? "Reprendre ma place"
+                : "Rejoindre"}
           </button>
         </form>
       ) : (
-        <section className="remote">
+        <section className="remote" inert={!online}>
           <h3
             hidden={room?.match?.phase === "reveal"}
             style={{ color: me.color }}
@@ -467,8 +596,9 @@ export default function App({ create = false }: { create?: boolean }) {
                 <div>
                   <h2>{room?.code}</h2>
                   <p>
-                    {players.filter((p) => p.ready).length}/{players.length}{" "}
-                    prêts · {min} à 8 joueurs
+                    {players.filter((p) => p.online && p.ready).length}/
+                    {players.filter((p) => p.online).length} prêts · {min} à 8
+                    joueurs
                   </p>
                   {!host && <p>En attente de l’hôte…</p>}
                 </div>

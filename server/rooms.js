@@ -12,7 +12,7 @@ const modules = {
   imposteur,
   "le-menteur": menteur,
 };
-export function setup(io, url) {
+export function setup(io, url, grace = 30000) {
   const rooms = new Map();
   function publish(r) {
     // Les secrets de reprise restent sur le serveur et le téléphone concerné.
@@ -22,8 +22,19 @@ export function setup(io, url) {
     }));
     if (!players.some((p) => p.online)) r.empty ??= Date.now();
     else r.empty = null;
-    if (!players.some((p) => p.online && p.id === r.host))
-      r.host = players.find((p) => p.online)?.id;
+    // Un retour pendant le délai annule la succession, même après plusieurs coupures.
+    const host = r.players.find((x) => x.id === r.host);
+    clearTimeout(r.transfer);
+    if (!host?.socket) {
+      const remaining = host ? host.away + grace - Date.now() : 0;
+      if (remaining > 0)
+        r.transfer = setTimeout(() => publish(r), remaining).unref();
+      else
+        r.host =
+          players.find((p) => p.online && !p.queued)?.id ??
+          players.find((p) => p.online)?.id ??
+          host?.id;
+    }
     const state = {
       code: r.code,
       players,
@@ -37,6 +48,11 @@ export function setup(io, url) {
       const socket = io.sockets.sockets.get(sid);
       socket?.emit("state", {
         ...state,
+        requests:
+          (!socket.data.phone && !socket.data.p) ||
+          (socket.data.p && socket.data.p.id === r.host)
+            ? r.requests.map(({ id, target }) => ({ id, name: target.name }))
+            : [],
         match: r.session?.view?.(
           socket.data.p?.id ?? (socket.data.phone ? null : undefined),
         ),
@@ -46,36 +62,52 @@ export function setup(io, url) {
   function detach(s, leave = false) {
     const { r, p } = s.data;
     if (!r) return;
+    const asked = r.requests.some((x) => x.client === s);
+    r.requests = r.requests.filter((x) => x.client !== s);
     s.leave(r.code);
     s.data = {};
+    if (asked) publish(r);
     if (p && p.socket === s) {
-      if (leave) r.players = r.players.filter((x) => x !== p);
+      if (leave && (p.queued || !["play", "count"].includes(r.phase)))
+        r.players = r.players.filter((x) => x !== p);
       else {
         p.socket = null;
         p.away = Date.now();
-        p.ready = false;
+        if (leave) p.ready = false;
       }
       r.session?.disconnect?.(p.id);
       publish(r);
     }
   }
+  function dismiss(r, q, error) {
+    r.requests = r.requests.filter((x) => x !== q);
+    if (error) q.client.emit("recovery", { error });
+  }
+  function bind(r, p, s) {
+    for (const q of [...r.requests])
+      if (q.target === p) dismiss(r, q, "Cette place a déjà été reprise.");
+    if (s.data.p !== p) detach(s);
+    s.join(r.code);
+    s.data = { r, p };
+    p.socket = s;
+    publish(r);
+    return { code: r.code, id: p.id, token: p.token };
+  }
   const cleanup = setInterval(() => {
     for (const r of rooms.values()) {
-      if (r.empty && Date.now() - r.empty >= 300000) {
+      if (r.empty && Date.now() - r.empty >= 900000) {
         io.to(r.code).emit("expired");
         io.in(r.code).socketsLeave(r.code);
         r.session?.stop?.();
+        clearTimeout(r.transfer);
         rooms.delete(r.code);
         continue;
       }
-      const before = r.players.length;
-      r.players = r.players.filter(
-        (p) =>
-          p.socket ||
-          (r.session?.view && !r.session.finished && !p.queued) ||
-          Date.now() - p.away < 120000,
-      );
-      if (before !== r.players.length) publish(r);
+      for (const q of [...r.requests])
+        if (Date.now() - q.time >= 60000) {
+          dismiss(r, q, "Demande expirée.");
+          publish(r);
+        }
     }
   }, 5000);
   io.httpServer.once("close", () => clearInterval(cleanup));
@@ -92,7 +124,13 @@ export function setup(io, url) {
             String.fromCharCode(65 + randomInt(26)),
           ).join("");
         } while (rooms.has(code));
-        r = { code, players: [], phase: "lobby", empty: Date.now() };
+        r = {
+          code,
+          requests: [],
+          players: [],
+          phase: "lobby",
+          empty: Date.now(),
+        };
         rooms.set(code, r);
         detach(s);
         s.join(code);
@@ -159,14 +197,52 @@ export function setup(io, url) {
           };
           r.players.push(p);
         }
-        detach(s);
-        s.join(r.code);
-        s.data = { r, p };
-        p.socket = s;
-        publish(r);
-        return reply({ id: p.id, token: p.token });
+        return reply(bind(r, p, s));
       }
       if (!r || rooms.get(r.code) !== r) return fail("Salle expirée.");
+      if (a.type === "sync") {
+        publish(r);
+        return reply({});
+      }
+      if (a.type === "recover") {
+        const target = r.players.find((x) => x.id === a.id);
+        if (
+          p ||
+          !s.data.phone ||
+          !target ||
+          target.socket ||
+          r.requests.some((x) => x.client === s || x.target === target)
+        )
+          return fail("Place indisponible ou demande déjà en cours.");
+        r.requests.push({
+          id: randomUUID(),
+          client: s,
+          target,
+          time: Date.now(),
+        });
+        publish(r);
+        return reply({});
+      }
+      if (a.type === "approve" || a.type === "deny") {
+        const q = r.requests.find((x) => x.id === a.id);
+        if (
+          !p ||
+          p.id !== r.host ||
+          !q ||
+          q.target.socket ||
+          !q.client.connected ||
+          q.client.data.r !== r ||
+          q.client.data.p
+        )
+          return fail("Demande non autorisée ou expirée.");
+        dismiss(r, q, a.type === "deny" ? "Reprise refusée par l’hôte." : null);
+        if (a.type === "approve") {
+          // Invalider le secret de l'ancien navigateur avant toute diffusion.
+          q.target.token = randomUUID();
+          q.client.emit("recovery", bind(r, q.target, q.client));
+        } else publish(r);
+        return reply({});
+      }
       if (a.type === "leave") {
         detach(s, true);
         return reply({});
@@ -240,7 +316,7 @@ export function setup(io, url) {
             r.phase === "choice" &&
             r.game &&
             r.players.length >= minimum(r.game) &&
-            r.players.every((x) => x.socket && x.ready))
+            r.players.every((x) => !x.socket || x.ready))
         ) {
           r.session?.stop?.();
           r.session = null;
