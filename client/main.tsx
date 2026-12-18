@@ -1,3 +1,7 @@
+import * as chrono from "../games/chrono-folie/views";
+import * as codes from "../games/codes-secrets/views";
+import { Setup, type Group } from "../games/equipes/views";
+import { Timer, Radar } from "lucide-react";
 import * as carton from "../games/carton-rouge/views";
 import { Layers } from "lucide-react";
 import * as village from "../games/village/views";
@@ -38,6 +42,7 @@ type Player = {
   queued?: boolean;
 };
 type Room = {
+  group?: Group;
   cartOptions?: carton.Settings;
   settings?: village.Settings;
   capacity: number;
@@ -50,6 +55,8 @@ type Room = {
   game: string;
   url: string;
   match?:
+    | chrono.Match
+    | codes.Match
     | carton.Match
     | village.Match
     | menteur.Match
@@ -294,6 +301,8 @@ export default function App({ create = false }: { create?: boolean }) {
               <PhoneCall />,
               <Moon />,
               <Layers />,
+              <Timer />,
+              <Radar />,
             ][i] ?? g.icon}
           </span>
           <div>
@@ -304,7 +313,7 @@ export default function App({ create = false }: { create?: boolean }) {
           </div>
         </button>
       ))}
-      {!phone && room?.game === "village" && (
+      {!phone && (room?.game === "village" || room?.group) && (
         <div className="vJoin">
           <QRCodeSVG size={240} value={address + "/" + room.code} />
           <small>{room.code}</small>
@@ -467,7 +476,11 @@ export default function App({ create = false }: { create?: boolean }) {
           <section>
             {room.match ? (
               "kind" in room.match ? (
-                room.match.kind === "carton-rouge" ? (
+                room.match.kind === "chrono-folie" ? (
+                  <chrono.Board m={room.match} />
+                ) : room.match.kind === "codes-secrets" ? (
+                  <codes.Board m={room.match} />
+                ) : room.match.kind === "carton-rouge" ? (
                   <carton.Board m={room.match} code={room.code} />
                 ) : room.match.kind === "village" ? (
                   <village.Board
@@ -585,7 +598,21 @@ export default function App({ create = false }: { create?: boolean }) {
             <>
               {room?.match ? (
                 "kind" in room.match ? (
-                  room.match.kind === "carton-rouge" ? (
+                  room.match.kind === "chrono-folie" ? (
+                    <chrono.Remote
+                      m={room.match}
+                      id={id}
+                      host={host}
+                      send={send}
+                    />
+                  ) : room.match.kind === "codes-secrets" ? (
+                    <codes.Remote
+                      m={room.match}
+                      id={id}
+                      host={host}
+                      send={send}
+                    />
+                  ) : room.match.kind === "carton-rouge" ? (
                     <carton.Remote
                       m={room.match}
                       id={me.id}
@@ -668,6 +695,15 @@ export default function App({ create = false }: { create?: boolean }) {
                   </p>
                   {!host && <p>En attente de l’hôte…</p>}
                 </div>
+              )}
+              {room?.group && (
+                <Setup
+                  key={room.game}
+                  group={room.group}
+                  players={players}
+                  host={host}
+                  send={send}
+                />
               )}
               <button
                 className={me.ready ? "secondary" : "cta"}

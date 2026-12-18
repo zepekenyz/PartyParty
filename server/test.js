@@ -127,5 +127,23 @@ test(
     assert.match((await join(client(), 0)).error, /12 joueurs/);
     assert.ok((await cmd(b, "select", { game: "imposteur" })).error);
     assert.ok((await cmd(fresh, "settings", { options: {} })).error);
+    for (const game of ["chrono-folie", "codes-secrets"]) {
+      assert.deepEqual(await cmd(b, "select", { game }), {});
+      assert.equal(state.capacity, 12);
+      assert.deepEqual(
+        state.group.teams.map((t) => t.ids.length),
+        [6, 6],
+      );
+      assert.ok(
+        (await cmd(fresh, "teams", { key: "balance", value: 2 })).error,
+      );
+      if (game === "chrono-folie") {
+        await cmd(b, "teams", { key: "balance", value: 4 });
+        assert.deepEqual(
+          state.group.teams.map((t) => t.ids.length),
+          [3, 3, 3, 3],
+        );
+      }
+    }
   },
 );

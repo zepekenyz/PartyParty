@@ -1,0 +1,475 @@
+.tv .cards:has(button:nth-child(8)) {
+  grid-template-columns: repeat(4, 21vw);
+  font-size: min(1.7vw, 3vh);
+}
+.tv .cards:has(.vJoin):has(button:nth-child(8)) {
+  grid-template-columns: repeat(3, 25vw);
+  font-size: min(1.6vw, 2.7vh);
+  gap: 0.52em;
+}
+.tv .cards:has(.vJoin):has(button:nth-child(8)) span {
+  height: min(6vw, 10vh);
+}
+.tv .cards:has(.vJoin):has(button:nth-child(8)) .vJoin svg {
+  width: min(8vw, 13vh);
+}
+.phone .cards:has(button:nth-child(8)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: 0.92em;
+}
+.phone .cards:has(button:nth-child(8)) button {
+  gap: 4px;
+  padding: 0.55em 0.25em;
+}
+.phone .cards:has(button:nth-child(8)) span {
+  width: 26px;
+  flex-shrink: 0;
+}
+.phone .cards:has(button:nth-child(8)) span svg {
+  width: 80%;
+}
+.tmSetup .vConfig {
+  margin: 5px 0;
+}
+.tmSetup .vConfig .tmName {
+  width: 100%;
+  margin: 6px 0;
+}
+.tmGroup {
+  margin: 14px 0 0;
+}
+.tmGroup select {
+  max-width: 54%;
+}
+.tmRemote {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.tmRemote p,
+.tmRemote small {
+  margin: 0;
+}
+.tmRemote > strong {
+  font: 1.28em var(--display);
+}
+.tmRemote button,
+.tmRemote select {
+  min-height: 48px;
+  color: white;
+  background: #202137;
+  border: 1px solid #ffffff24;
+  font-size: 16px;
+  padding: 8px;
+  border-radius: 12px;
+}
+.tmRemote button:disabled {
+  opacity: 0.48;
+}
+.tmRemote .tmYes {
+  background: var(--lime);
+  color: #060812;
+}
+.tmRemote .tmRed {
+  background: #ff466b;
+  color: #160617;
+}
+.tmClock {
+  font: 1em var(--display);
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+.cfBoard {
+  max-width: 86vw;
+  display: grid;
+  gap: 2.6vh;
+  font: min(3.2vw, 5.5vh) var(--display);
+}
+.cfBoard > small {
+  font: 700 0.45em "Inter Variable";
+  letter-spacing: 0.18em;
+  color: #d4cbff;
+  margin: 0;
+}
+.cfBoard .tmClock {
+  font-size: min(15vw, 26vh);
+  color: var(--lime);
+  text-shadow: 0 0 0.45em #b8ff3930;
+}
+.tmClock.tmFast,
+.tmClock.tmHot {
+  animation: tmPulse 0.72s infinite alternate;
+  color: #ffbe50;
+}
+.tmClock.tmHot {
+  animation-duration: 0.26s;
+  color: #ff5185;
+}
+.cfIntro,
+.cfCount,
+.cfWord,
+.cfScores > div {
+  animation: tmRise 0.36s backwards;
+}
+.cfIntro strong {
+  font-size: 1.8em;
+  color: var(--lime);
+}
+.cfIntro p {
+  font-size: 0.82em;
+  margin: 0.65em 0;
+}
+.cfScores,
+.cfRecap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  overflow-wrap: anywhere;
+}
+.cfScores small,
+.cfIntro small {
+  font-size: 0.7em;
+  color: #e3ddff;
+  margin: 0;
+}
+.cfBoard .cfScores {
+  font-size: min(2.6vw, 4.4vh);
+}
+.cfRecap {
+  max-height: 42vh;
+  overflow: auto;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  font: 700 0.58em "Inter Variable";
+}
+.cfRecap span {
+  background: #201f39;
+  padding: 0.4em 0.8em;
+  border-radius: 12px;
+}
+.cfRemote .cfRecap,
+.cfRemote .cfIntro p,
+.cfRemote small {
+  font-size: 15px;
+}
+.cfRemote .cfScores {
+  font-size: 19px;
+}
+.cfRemote .tmClock {
+  font-size: 2em;
+}
+.cfWord {
+  touch-action: none;
+  user-select: none;
+  display: grid;
+  place-items: center;
+  min-height: 22dvh;
+  border-radius: 20px;
+  background: #f7fae6;
+  color: #111126;
+  padding: 0.4em;
+  font: 2em/1.12 var(--display);
+  box-shadow: 0 5px #a5b88a;
+}
+.cfButtons {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 9px;
+  margin-top: 8px;
+}
+.cfButtons button,
+.cfRemote .tmRed {
+  min-height: 13dvh;
+  font-size: 1.2em;
+}
+.csBoard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17vw;
+  align-items: center;
+  width: 92vw;
+  gap: 2vw;
+  padding: 9vh 0 2vh;
+}
+.csBoard > div > strong {
+  display: block;
+  font: min(3vw, 5vh) var(--display);
+  overflow-wrap: anywhere;
+}
+.csRadar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(#67faff06 0 1px, transparent 1px 5px), #04111a;
+}
+.csRadar:before {
+  content: "";
+  position: absolute;
+  left: 45%;
+  top: -25%;
+  width: 90vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(transparent 0 6vw, #53ffe222 6vw calc(6vw + 1px)),
+    conic-gradient(transparent 80%, #49ecff24);
+  animation: tmRadar 12s linear infinite;
+}
+.csScore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  font-size: 1.1em;
+}
+.csLog {
+  display: grid;
+  gap: 1em;
+  text-align: left;
+  background: #071722d9;
+  border: 1px solid #6befff45;
+  border-radius: 12px;
+  padding: 1em;
+  font-size: 1.3vw;
+  overflow-wrap: anywhere;
+}
+.csLog b {
+  color: #68faff;
+  letter-spacing: 0.1em;
+  font: 1em monospace;
+}
+.csLog small {
+  margin: 0;
+}
+.csGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5vw;
+  margin: 1vh 0;
+}
+.csGrid .csCell {
+  transition: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #172b3b, #101c2b);
+  color: white;
+  border: 1px solid #68899b88;
+  border-top: 3px solid #86b5c2;
+  min-height: 12.4vh;
+  opacity: 1 !important;
+  cursor: default;
+  font: 720 min(1.93vw, 3.8vh) "Inter Variable";
+  padding: 0;
+  text-transform: none;
+  letter-spacing: -0.03em;
+}
+.csGrid .csCell:not(:disabled) {
+  cursor: pointer;
+}
+.csCell span {
+  display: block;
+}
+.csCell i,
+.csCell em {
+  position: absolute;
+  font-style: normal;
+  font-size: 0.7em;
+  line-height: 1;
+  bottom: 5%;
+  left: 0;
+  right: 0;
+}
+.csCell em {
+  font-size: 0.8em;
+}
+.csCell.cs0 {
+  background: #ff73ad;
+  color: #260b17;
+}
+.csCell.cs1 {
+  background: #52eaff;
+  color: #081529;
+}
+.csCell.cs2 {
+  background: #cfc5ac;
+  color: #252419;
+}
+.csCell.cs3 {
+  background: #8c1336;
+  border-color: #ff4848;
+  color: white;
+}
+.csCell.opened,
+.csGrid .csCell[class*="csCell cs"] {
+  animation: tmFlip 0.5s backwards;
+}
+.csRemote .csGrid {
+  gap: 3px;
+  margin: 0;
+}
+.csRemote .csGrid .csCell {
+  min-height: clamp(46px, 8.5dvh, 75px);
+  font-size: min(3.5vw, 16px);
+  border-radius: 7px;
+  letter-spacing: -0.045em;
+}
+.csRemote .csGrid .csCell.opened {
+  filter: grayscale(0.7) brightness(0.66);
+}
+.csRemote .csGrid .csCell:not(.opened) {
+  animation: none;
+}
+.csRemote .csCell i,
+.csRemote .csCell em {
+  font-size: 10px;
+}
+.csRemote .csCell em {
+  top: 3%;
+  bottom: auto;
+}
+.csRemote form {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px auto;
+  flex-direction: row;
+  gap: 5px;
+}
+.csRemote input {
+  min-width: 0;
+  font-size: 16px;
+}
+.csRemote select {
+  width: 60px;
+}
+.csRemote .csHold {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.csRemote .csHold:active {
+  box-shadow: 0 0 0 2px var(--cyan);
+}
+.csBlast {
+  position: absolute;
+  inset: 0;
+  background: #b10039ab;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: tmAlarm 1.6s forwards;
+  font: 6vw var(--display);
+}
+.csBlast.boom {
+  background: radial-gradient(circle, #ff8e27, #be1638 46%, transparent 70%);
+}
+.csWinner {
+  animation: tmRise 0.6s 2.4s backwards;
+}
+@keyframes tmAlarm {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  24%,
+  62% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+@keyframes tmRadar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tmPulse {
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes tmRise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@keyframes tmFlip {
+  from {
+    transform: perspective(500px) rotateY(90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tmRemote *,
+  .cfBoard *,
+  .csBoard *,
+  .csRadar:before {
+    animation: none !important;
+  }
+  .csBlast {
+    display: none;
+  }
+}
+
+.csRemote form button {
+  white-space: nowrap;
+  min-width: 80px;
+}
+.csRemote .csGrid .csCell span {
+  white-space: nowrap;
+}
+.csRemote .csScore {
+  font-size: 1em;
+  gap: 0.55em;
+}
+.csRemote .csCell i {
+  font-size: 12px;
+}
+.csRemote .csCell.cs3 {
+  border: 2px solid #ff5367;
+}
+.csRemote .csCell.cs3 i {
+  font-size: 14px;
+}
+.csRemote .csCell em {
+  font-size: 9px;
+}
+.csRemote .csHold {
+  position: relative;
+}
+.csRemote .csHold.tmYes:active:before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  transform-origin: left;
+  background: #147644;
+  animation: holdProgress 0.85s linear;
+}
+@keyframes holdProgress {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (max-height: 700px) {
+  .csRemote {
+    gap: 6px;
+  }
+  .csRemote .csGrid .csCell {
+    min-height: clamp(44px, 8.2dvh, 54px);
+  }
+  .csRemote > strong {
+    font-size: 1.04em;
+  }
+}
+@media (max-width: 500px) {
+  .ppFilters {
+    flex-wrap: wrap;
+  }
+}

@@ -1,6 +1,6 @@
 # PartyParty
 
-Jeux de soirée pour 2 à 12 joueurs selon le jeu. **Le Village** accueille 5 à 12 joueurs. **Carton Rouge** et **Le Menteur** acceptent 2 à 8 joueurs. **L’Imposteur**, **Qui a écrit ça ?** et **Téléphone Cassé** demandent 3 à 8 joueurs.
+Jeux de soirée pour 2 à 12 joueurs selon le jeu. **Le Village** accueille 5 à 12 joueurs. **Chrono Folie** et **Codes Secrets** acceptent 4 à 12 joueurs. **Carton Rouge** et **Le Menteur** acceptent 2 à 8 joueurs. **L’Imposteur**, **Qui a écrit ça ?** et **Téléphone Cassé** demandent 3 à 8 joueurs.
 
 ## Installation
 
@@ -83,7 +83,7 @@ Choisir **Le Menteur** puis **Lancer la partie** lorsque tous les joueurs sont p
 4. Le classement de manche affiche les gains et les totaux. Le podium final classe les joueurs par total. Les titres comptent les votes piégés, sans multiplicateur. Avec deux joueurs, il y a deux places sur le podium.
 5. Le bouton **Rejouer** de l’hôte relance les six manches à zéro avec tous les joueurs connectés, y compris les arrivants en attente. Il faut au moins deux personnes. **Retour au lobby** permet de choisir un autre jeu.
 
-Le nombre de places inclut les joueurs en attente, dans la limite de huit ou de douze pour Le Village. Les places des participants restent réservées pendant la partie, même après une sortie explicite. Au lobby, le bouton de sortie libère la place. Les chronomètres continuent pendant les déconnexions. Une vibration est demandée aux changements de phase et à la révélation d’un piège subi, sous réserve de compatibilité du navigateur.
+Le nombre de places inclut les joueurs en attente, dans la limite de huit ou de douze pour Le Village, Chrono Folie et Codes Secrets. Les places des participants restent réservées pendant la partie, même après une sortie explicite. Au lobby, le bouton de sortie libère la place. Les chronomètres continuent pendant les déconnexions. Une vibration est demandée aux changements de phase et à la révélation d’un piège subi, sous réserve de compatibilité du navigateur.
 
 ### Brancher un jeu
 
@@ -131,3 +131,23 @@ Sur la manette de l’hôte, choisir Carton Rouge et ouvrir les réglages. Le cu
 - Le cumul exige la même pénalité. Sans réponse possible, le serveur applique le cumul et saute le tour. À deux, Retour saute le tour adverse.
 - Après l’avant-dernière carte, les autres tours sont suspendus pendant les 3 secondes du cri. En cas d’oubli, les autres joueurs disposent de 4 secondes pour dénoncer le joueur. Seule la première dénonciation ajoute deux cartes.
 - La dernière carte clôt la manche avant tout échange ou rotation. Une dernière pénalité est appliquée avant le décompte. Les chiffres valent leur valeur, les actions colorées 20 points et chaque joker 50 points. La manche suivante commence automatiquement après le classement.
+
+## Jeux en équipes
+
+Sélectionner le jeu sur la manette de l’hôte pour ouvrir les places 9 à 12. Dans « Réglages et équipes », l’hôte peut déplacer les joueurs et rééquilibrer les équipes. Il faut au moins deux personnes connectées par équipe. Sur Discord, partager uniquement le plateau et utiliser le vocal. Aucun accès au micro ou à la caméra n’est nécessaire sur le site.
+
+### Chrono Folie
+
+Choisir de deux à quatre équipes, une ou plusieurs catégories, 30 à 50 cartes, la durée et la dernière règle. Pour jouer sans webcam, activer les bruitages. Lorsque les cartes personnelles sont activées, ouvrir « Mes cartes » sur chaque téléphone et enregistrer jusqu’à trois propositions. Les propositions uniques ont priorité dans la limite de la taille du paquet. En cas de dépassement, elles sont tirées au sort.
+
+Pendant le tour, le mot est visible sur la manette du donneur et chez ses adversaires. Les autres membres de son équipe devinent à voix haute. Le donneur valide à droite et peut passer à gauche après la première manche. Une faute suspend le chrono. Le donneur a 4,5 secondes pour contester et l’hôte dispose alors de 15 secondes pour accorder le point ou remettre la carte dans la pile. Sans réponse, la carte retourne dans la pile. Une déconnexion du donneur suspend le jeu dix secondes.
+
+Les deux options de revanche renouvellent le paquet en privilégiant les mots encore inutilisés. La première mélange aussi les équipes. La seconde conserve les groupes si leur taille le permet. Le maintien de l’écran allumé dépend de la disponibilité de Wake Lock sur le navigateur et nécessite normalement HTTPS.
+
+### Codes Secrets
+
+Les espions maintiennent le bouton pour voir les couleurs. ◆ désigne Rose et ● désigne Cyan. Les agents proposent une carte en la touchant. Un deuxième appui retire la proposition. Par défaut, une majorité stricte des agents connectés suffit. En mode individuel, maintenir « Valider » après avoir proposé une carte. La fin de tour nécessite toujours la majorité.
+
+En cas d’absence d’un espion, attendre vingt secondes avant de le remplacer depuis la manette de l’hôte. Un espion remplacé connaît les couleurs et reste spectateur pour la grille en cours. Si l’équipe n’a plus d’agent, attendre une arrivée ou retourner au lobby.
+
+Les banques sont dans games/chrono-folie/cartes.json et games/codes-secrets/mots.json. Les tests de confidentialité et de minuterie font partie de npm test.

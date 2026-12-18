@@ -1,3 +1,4 @@
+import { Radar } from "lucide-react";
 import { Layers } from "lucide-react";
 import { Moon } from "lucide-react";
 import {
@@ -171,6 +172,8 @@ function Modal({
   );
 }
 const art: Record<string, typeof Drama> = {
+  timer: Timer,
+  radar: Radar,
   layers: Layers,
   moon: Moon,
   masks: Drama,

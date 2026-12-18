@@ -1,3 +1,13 @@
+import chrono from "../games/chrono-folie/server.js";
+import codes from "../games/codes-secrets/server.js";
+import * as groups from "../games/equipes/server.js";
+const connected = (r) => r.players.filter((p) => p.socket).map((p) => p.id);
+function attachTeam(r, p) {
+  if (!r.session?.connect) return;
+  p.queued = false;
+  const { id, face, color, name } = p;
+  r.session.connect({ id, face, color, name });
+}
 import carton from "../games/carton-rouge/server.js";
 import {
   defaults as cartDefaults,
@@ -13,6 +23,8 @@ import imposteur from "../games/imposteur/server.js";
 import ecrit from "../games/qui-a-ecrit/server.js";
 import telephone from "../games/telephone-casse/server.js";
 const modules = {
+  "chrono-folie": chrono,
+  "codes-secrets": codes,
   "carton-rouge": carton,
   village,
   "telephone-casse": telephone,
@@ -44,6 +56,7 @@ export function setup(io, url, grace = 30000) {
           players.find((p) => p.online)?.id ??
           host?.id;
     }
+    if (r.phase === "choice" && r.group) groups.sync(r.group, connected(r));
     const state = {
       code: r.code,
       capacity: Math.max(maximum(r.game), r.players.length),
@@ -67,6 +80,10 @@ export function setup(io, url, grace = 30000) {
       if (only && !only.includes(socket?.data.p?.id)) continue;
       socket?.emit("state", {
         ...state,
+        group:
+          r.phase === "choice" && r.group
+            ? groups.settings(r.group, socket.data.p?.id)
+            : undefined,
         requests:
           (!socket.data.phone && !socket.data.p) ||
           (socket.data.p && socket.data.p.id === r.host)
@@ -109,6 +126,7 @@ export function setup(io, url, grace = 30000) {
     s.join(r.code);
     s.data = { r, p };
     p.socket = s;
+    attachTeam(r, p);
     publish(r);
     return { code: r.code, id: p.id, token: p.token };
   }
@@ -183,6 +201,8 @@ export function setup(io, url, grace = 30000) {
               "imposteur",
               "le-menteur",
               "qui-a-ecrit",
+              "chrono-folie",
+              "codes-secrets",
               "carton-rouge",
               "village",
               "telephone-casse",
@@ -222,6 +242,18 @@ export function setup(io, url, grace = 30000) {
         return reply(bind(r, p, s));
       }
       if (!r || rooms.get(r.code) !== r) return fail("Salle expirée.");
+      if (a.type === "teams" && r.group && r.phase === "choice" && p) {
+        const error = groups.configuration(
+          r.group,
+          a,
+          p.id,
+          p.id === r.host,
+          connected(r),
+        );
+        if (error) return fail(error);
+        publish(r);
+        return reply({});
+      }
       if (a.type === "sync") {
         publish(r);
         return reply({});
@@ -271,6 +303,17 @@ export function setup(io, url, grace = 30000) {
       }
       if (
         [
+          "found",
+          "passWord",
+          "fault",
+          "contest",
+          "judge",
+          "hint",
+          "propose",
+          "endTurn",
+          "hold",
+          "confirm",
+          "replaceSpy",
           "playCard",
           "draw",
           "carton",
@@ -362,6 +405,10 @@ export function setup(io, url, grace = 30000) {
                 maximum(a.game) +
                 " joueurs connectés.",
             );
+          if (a.game !== r.game)
+            r.group = ["chrono-folie", "codes-secrets"].includes(a.game)
+              ? groups.create(a.game, connected(r))
+              : null;
           r.game = a.game;
         } else if (a.type === "back" && ["choice", "play"].includes(r.phase)) {
           r.session?.stop?.();
@@ -371,6 +418,7 @@ export function setup(io, url, grace = 30000) {
               x.queued = false;
             });
           r.phase = "lobby";
+          r.group = null;
           r.game = null;
           r.session = null;
         } else if (
@@ -383,6 +431,18 @@ export function setup(io, url, grace = 30000) {
             r.players.length >= minimum(r.game) &&
             r.players.every((x) => !x.socket || x.ready))
         ) {
+          if (
+            r.group &&
+            !groups.prepare(
+              r.group,
+              connected(r),
+              a.type === "replay",
+              a.mix === true,
+            )
+          )
+            return fail(
+              "Il faut au moins deux joueurs connectés dans chaque équipe.",
+            );
           const n = r.players.filter((x) => x.socket).length;
           if (n > maximum(r.game)) return fail("Trop de joueurs pour ce jeu.");
           if (r.game === "village" && deck(n, r.settings).length > n)
@@ -416,8 +476,12 @@ export function setup(io, url, grace = 30000) {
                   })),
                 () => publish(r),
                 (id) => r.players.some((x) => x.id === id && x.socket),
-                r.game === "carton-rouge" ? r.cartOptions : r.settings,
+                r.group ??
+                  (r.game === "carton-rouge" ? r.cartOptions : r.settings),
               );
+              if (r.group)
+                for (const p of r.players)
+                  if (p.queued && p.socket) attachTeam(r, p);
             }
             publish(r);
           }, 1000);

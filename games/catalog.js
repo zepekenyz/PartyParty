@@ -16,6 +16,7 @@ export const faces = Array.from("🐸🐙🦊🐼🐵🐯🐥🐨👽🤖🦁�
 // Configuration partagée par la vitrine, les manettes et le serveur.
 export const SITE_NAME = "NOM_DU_SITE";
 export const packs = [
+  { id: "teams", name: "Pack Équipes", category: "Équipes", price: null },
   { id: "cartes", name: "Pack Cartes", category: "Cartes", price: null },
   { id: "bluff", name: "Pack Bluff", category: "Bluff", price: null },
   { id: "dessin", name: "Pack Dessin", category: "Dessin", price: null },
@@ -133,6 +134,38 @@ export const catalogue = [
     art: "layers",
     accent: "#ff476f",
     preview: "/apercus/carton.svg",
+  },
+  {
+    id: "chrono-folie",
+    name: "Chrono Folie",
+    pack: "teams",
+    pitch: "Parle, donne un indice, puis mime avant la sonnerie !",
+    min: 4,
+    max: 12,
+    time: 25,
+    status: "free",
+    price: 0,
+    playable: true,
+    icon: "⏱",
+    art: "timer",
+    accent: "#c0ff38",
+    preview: "/apercus/chrono.svg",
+  },
+  {
+    id: "codes-secrets",
+    name: "Codes Secrets",
+    pack: "teams",
+    pitch: "Un indice pour retrouver vos mots sans déclencher la bombe.",
+    min: 4,
+    max: 12,
+    time: 20,
+    status: "free",
+    price: 0,
+    playable: true,
+    icon: "◎",
+    art: "radar",
+    accent: "#44eaff",
+    preview: "/apercus/codes.svg",
   },
 ];
 export const maximum = (id) => games.find((g) => g.id === id)?.max ?? 8;
