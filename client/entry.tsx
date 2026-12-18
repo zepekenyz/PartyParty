@@ -9,6 +9,9 @@ import { unlock } from "./sound";
 
 // La vitrine et sa démo ne chargent ni le client Socket.io ni les jeux.
 const App = lazy(() => import("./main"));
+const table = new URLSearchParams(location.search).get("table")?.toUpperCase();
+if (location.pathname === "/" && table && /^[A-Z]{4}$/.test(table))
+  sessionStorage.setItem("board", table);
 function Entry() {
   const [create, start] = useState(false);
   if (

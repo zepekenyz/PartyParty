@@ -1,5 +1,11 @@
 import { useTable, useThrow } from "./motion";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  Component,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { defaults, suits } from "./rules";
 import "./cards.css";
 export type Settings = typeof defaults;
@@ -197,7 +203,42 @@ function info(m: Match) {
   if (m.phase === "report") return who(m, m.caller)?.name + " a oublié !";
   return "Au tour de " + who(m, m.active)?.name;
 }
-export function Board({ m, code }: { m: Match; code: string }) {
+export class Board extends Component<{ m: Match; code: string }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return <Table {...this.props} />;
+    const { m, code } = this.props;
+    return (
+      <section role="status">
+        <p>
+          Carton Rouge · {code} · Manche {m.round}
+        </p>
+        <h2>{m.win ? "Manche terminée" : info(m)}</h2>
+        <h2 style={{ color: tint[idx(m.suit)] }}>
+          {m.suit} · {m.top.value} {m.debt > 0 && " · +" + m.debt}
+        </h2>
+        <p>
+          {m.notice} {direction(m)}
+        </p>
+        {m.players.map((p) => (
+          <p key={p.id}>
+            {p.face} {p.name} · {p.count} cartes · {p.score} pts
+          </p>
+        ))}
+        <button
+          className="secondary"
+          onClick={() => this.setState({ failed: false })}
+        >
+          Rétablir la table
+        </button>
+      </section>
+    );
+  }
+}
+function Table({ m, code }: { m: Match; code: string }) {
   const position = (id?: string) => {
     const angle =
       (m.players.findIndex((p) => p.id === id) / m.players.length) *
@@ -208,7 +249,7 @@ export function Board({ m, code }: { m: Match; code: string }) {
   };
   const table = useTable(m);
   const [pile, setPile] = useState({ round: m.round, cards: [m.top] });
-  if (pile.cards.at(-1)?.key !== m.top.key)
+  if (pile.cards[pile.cards.length - 1]?.key !== m.top.key)
     setPile({
       round: m.round,
       cards:

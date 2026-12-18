@@ -95,6 +95,29 @@ export default function App({ create = false }: { create?: boolean }) {
     [error, err] = useState(""),
     [online, connect] = useState(false),
     [mute, toggle] = useState(isMuted);
+  const boardCode = !phone && room?.code;
+  useEffect(() => {
+    if (!boardCode || !navigator.wakeLock) return;
+    let active = true,
+      lock: WakeLockSentinel | undefined;
+    async function keepAwake() {
+      if (document.hidden || (lock && !lock.released)) return;
+      try {
+        const next = await navigator.wakeLock.request("screen");
+        if (active) lock = next;
+        else await next.release();
+      } catch {
+        /* Une TV peut refuser la veille prolongée. */
+      }
+    }
+    void keepAwake();
+    document.addEventListener("visibilitychange", keepAwake);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", keepAwake);
+      void lock?.release().catch(() => {});
+    };
+  }, [boardCode]);
   const players = room?.players || [],
     me = players.find((p) => p.id === id),
     host = !!me && room?.host === id,
@@ -109,7 +132,10 @@ export default function App({ create = false }: { create?: boolean }) {
     if (phone) {
       if (!pathCode() || pathCode() === localStorage.getItem("partyRoom"))
         localStorage.removeItem("partyRoom");
-    } else sessionStorage.removeItem("board");
+    } else {
+      sessionStorage.removeItem("board");
+      history.replaceState(null, "", "/");
+    }
   }
   function restore(res: { code: string; token: string; id: string }) {
     connect(true);
@@ -180,6 +206,13 @@ export default function App({ create = false }: { create?: boolean }) {
             (last?.match && "step" in last.match ? last.match.step : null))
       )
         err("");
+      if (!phone) {
+        sessionStorage.setItem("board", r.code);
+        if (location.search !== "?table=" + r.code)
+          history.replaceState(null, "", "/?table=" + r.code);
+        connect(true);
+        err("");
+      }
       last = r;
       setRoom(r);
     });
@@ -193,7 +226,35 @@ export default function App({ create = false }: { create?: boolean }) {
       const key = phone
         ? pathCode() || localStorage.getItem("partyRoom")
         : sessionStorage.getItem("board");
-      if (!phone || !key || !localStorage.getItem("seat" + key)) connect(true);
+      if (!phone && key) {
+        // Une tentative ratée ne doit pas détruire la dernière vue ni le code.
+        const transport = socket.id;
+        connect(false);
+        socket
+          .timeout(5000)
+          .emit(
+            "cmd",
+            { type: "watch", code: key, phone: false },
+            (timeout: Error | null, res: { error?: string }) => {
+              if (socket.id !== transport) return;
+              if (!timeout && !res?.error) {
+                connect(true);
+                err("");
+                return;
+              }
+              err("Salle " + key + " introuvable. Nouvelle tentative…");
+              window.setTimeout(() => {
+                if (
+                  socket.id === transport &&
+                  sessionStorage.getItem("board") === key
+                )
+                  socket.disconnect().connect();
+              }, 5000);
+            },
+          );
+        return;
+      }
+      if (!key || !localStorage.getItem("seat" + key)) connect(true);
       if (key) {
         const token = phone && localStorage.getItem("seat" + key);
         send(token ? "resume" : "watch", { code: key, token });
@@ -227,7 +288,7 @@ export default function App({ create = false }: { create?: boolean }) {
         return;
       }
       const transport = socket.id;
-      if (localStorage.getItem("partyRoom")) connect(false);
+      if (phone && localStorage.getItem("partyRoom")) connect(false);
       socket
         .timeout(4000)
         .emit(
@@ -237,14 +298,18 @@ export default function App({ create = false }: { create?: boolean }) {
             if (
               socket.id === transport &&
               !replaced &&
-              (timeout || (res?.error && localStorage.getItem("partyRoom")))
+              (timeout ||
+                (res?.error &&
+                  (phone
+                    ? localStorage.getItem("partyRoom")
+                    : sessionStorage.getItem("board"))))
             )
               socket.disconnect().connect();
             else if (socket.id === transport) connect(true);
           },
         );
     }
-    if (phone) {
+    {
       window.addEventListener("pagehide", () => socket.disconnect());
       window.addEventListener("pageshow", wake);
       window.addEventListener("online", wake);
@@ -368,7 +433,18 @@ export default function App({ create = false }: { create?: boolean }) {
       </header>
       {(!online || error) && (
         <aside role="alert" onClick={() => err("")}>
-          {online ? error : "Connexion en cours…"}
+          {online ? (
+            error
+          ) : !phone && error ? (
+            <>
+              {error}{" "}
+              <a href="/" onClick={() => sessionStorage.removeItem("board")}>
+                Quitter
+              </a>
+            </>
+          ) : (
+            "Connexion en cours…"
+          )}
         </aside>
       )}
       {request && (!phone || host) && (
@@ -401,7 +477,11 @@ export default function App({ create = false }: { create?: boolean }) {
         !room ? (
           <section>
             <p>{error || "Connexion à la salle…"}</p>
-            <a className="secondary" href="/">
+            <a
+              className="secondary"
+              href="/"
+              onClick={() => sessionStorage.removeItem("board")}
+            >
               Retour à l’accueil
             </a>
           </section>

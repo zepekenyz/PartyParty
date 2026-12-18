@@ -2,7 +2,9 @@ import { useLayoutEffect, useRef } from "react";
 import { context, isMuted } from "../../client/sound";
 import type { Match } from "./views";
 
-const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motion = () =>
+  typeof Element.prototype.animate === "function" &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches;
 function center(el: HTMLElement) {
   const box = el.getBoundingClientRect();
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
@@ -133,7 +135,7 @@ export function useTable(m: Match) {
     const played =
       old && old.round === m.round && old.top.key !== m.top.key && m.last;
     // Les points de départ et d’arrivée sont mesurés après la mise en page de la TV.
-    if (played) {
+    if (played && target(played.from)) {
       const top = el.querySelector<HTMLElement>(".crTop")!;
       const start = center(target(played.from)),
         end = center(top);
@@ -200,13 +202,14 @@ export function useTable(m: Match) {
       const count = deal
         ? 7
         : old && old.round === m.round
-          ? p.draws - old.players[i].draws
+          ? p.draws - (old.players.find((x) => x.id === p.id)?.draws ?? p.draws)
           : 0;
       if (count <= 0) return;
       const a = center(deck),
         b = center(seats[i]);
       for (let j = 0; j < Math.min(count, 12); j++) {
         const card = copy(deck);
+        window.setTimeout(() => card.remove(), 3500);
         const delay = deal
           ? (j * m.players.length + i) * Math.min(50, 165 / m.players.length)
           : (played ? 520 : 0) + j * 70;
