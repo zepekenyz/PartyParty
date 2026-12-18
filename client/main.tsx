@@ -1,3 +1,5 @@
+import * as carton from "../games/carton-rouge/views";
+import { Layers } from "lucide-react";
 import * as village from "../games/village/views";
 import { Moon } from "lucide-react";
 import { SITE_NAME } from "../games/catalog";
@@ -36,6 +38,7 @@ type Player = {
   queued?: boolean;
 };
 type Room = {
+  cartOptions?: carton.Settings;
   settings?: village.Settings;
   capacity: number;
   requests: { id: string; name: string }[];
@@ -47,6 +50,7 @@ type Room = {
   game: string;
   url: string;
   match?:
+    | carton.Match
     | village.Match
     | menteur.Match
     | imposteur.Match
@@ -283,9 +287,14 @@ export default function App({ create = false }: { create?: boolean }) {
           onClick={() => send("select", { game: g.id })}
         >
           <span aria-hidden>
-            {[<Drama />, <Fingerprint />, <PenLine />, <PhoneCall />, <Moon />][
-              i
-            ] ?? g.icon}
+            {[
+              <Drama />,
+              <Fingerprint />,
+              <PenLine />,
+              <PhoneCall />,
+              <Moon />,
+              <Layers />,
+            ][i] ?? g.icon}
           </span>
           <div>
             {g.name}
@@ -458,7 +467,9 @@ export default function App({ create = false }: { create?: boolean }) {
           <section>
             {room.match ? (
               "kind" in room.match ? (
-                room.match.kind === "village" ? (
+                room.match.kind === "carton-rouge" ? (
+                  <carton.Board m={room.match} code={room.code} />
+                ) : room.match.kind === "village" ? (
                   <village.Board
                     match={room.match}
                     mute={mute}
@@ -574,7 +585,14 @@ export default function App({ create = false }: { create?: boolean }) {
             <>
               {room?.match ? (
                 "kind" in room.match ? (
-                  room.match.kind === "village" ? (
+                  room.match.kind === "carton-rouge" ? (
+                    <carton.Remote
+                      m={room.match}
+                      id={me.id}
+                      host={host}
+                      send={send}
+                    />
+                  ) : room.match.kind === "village" ? (
                     <village.Remote
                       match={room.match}
                       id={me.id}
@@ -628,6 +646,9 @@ export default function App({ create = false }: { create?: boolean }) {
               {host && phase === "choice" ? (
                 <>
                   {cards}
+                  {room?.cartOptions && (
+                    <carton.Config o={room.cartOptions} send={send} />
+                  )}
                   {room?.settings && (
                     <village.Config
                       n={players.filter((x) => x.online).length}

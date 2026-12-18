@@ -1,3 +1,4 @@
+import { Layers } from "lucide-react";
 import { Moon } from "lucide-react";
 import {
   useEffect,
@@ -170,6 +171,7 @@ function Modal({
   );
 }
 const art: Record<string, typeof Drama> = {
+  layers: Layers,
   moon: Moon,
   masks: Drama,
   print: Fingerprint,

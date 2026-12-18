@@ -1,3 +1,8 @@
+import carton from "../games/carton-rouge/server.js";
+import {
+  defaults as cartDefaults,
+  valid as cartValid,
+} from "../games/carton-rouge/rules.js";
 import village from "../games/village/server.js";
 import { defaults, valid, deck } from "../games/village/rules.js";
 import { randomInt, randomUUID } from "node:crypto";
@@ -8,6 +13,7 @@ import imposteur from "../games/imposteur/server.js";
 import ecrit from "../games/qui-a-ecrit/server.js";
 import telephone from "../games/telephone-casse/server.js";
 const modules = {
+  "carton-rouge": carton,
   village,
   "telephone-casse": telephone,
   "qui-a-ecrit": ecrit,
@@ -41,6 +47,10 @@ export function setup(io, url, grace = 30000) {
     const state = {
       code: r.code,
       capacity: Math.max(maximum(r.game), r.players.length),
+      cartOptions:
+        r.phase === "choice" && r.game === "carton-rouge"
+          ? (r.cartOptions ?? cartDefaults)
+          : undefined,
       settings:
         r.game === "village" && r.phase === "choice"
           ? (r.settings ?? defaults)
@@ -173,6 +183,7 @@ export function setup(io, url, grace = 30000) {
               "imposteur",
               "le-menteur",
               "qui-a-ecrit",
+              "carton-rouge",
               "village",
               "telephone-casse",
             ].includes(r.game)
@@ -260,6 +271,10 @@ export function setup(io, url, grace = 30000) {
       }
       if (
         [
+          "playCard",
+          "draw",
+          "carton",
+          "report",
           "pick",
           "save",
           "brew",
@@ -318,6 +333,15 @@ export function setup(io, url, grace = 30000) {
         // L’autorité et les conditions de départ sont vérifiées à chaque commande.
         if (!p || p.id !== r.host) return fail("Seul l’hôte peut faire ça.");
         if (
+          a.type === "settings" &&
+          r.phase === "choice" &&
+          r.game === "carton-rouge"
+        ) {
+          if (!cartValid(a.options)) return fail("Réglages invalides.");
+          r.cartOptions = Object.fromEntries(
+            Object.keys(cartDefaults).map((k) => [k, a.options[k]]),
+          );
+        } else if (
           a.type === "settings" &&
           r.phase === "choice" &&
           r.game === "village"
@@ -392,7 +416,7 @@ export function setup(io, url, grace = 30000) {
                   })),
                 () => publish(r),
                 (id) => r.players.some((x) => x.id === id && x.socket),
-                r.settings,
+                r.game === "carton-rouge" ? r.cartOptions : r.settings,
               );
             }
             publish(r);

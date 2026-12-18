@@ -1,6 +1,6 @@
 # PartyParty
 
-Jeux de soirée pour 2 à 12 joueurs selon le jeu. **Le Village** accueille 5 à 12 joueurs. **Le Menteur** accepte 2 à 8 joueurs. **L’Imposteur**, **Qui a écrit ça ?** et **Téléphone Cassé** demandent 3 à 8 joueurs.
+Jeux de soirée pour 2 à 12 joueurs selon le jeu. **Le Village** accueille 5 à 12 joueurs. **Carton Rouge** et **Le Menteur** acceptent 2 à 8 joueurs. **L’Imposteur**, **Qui a écrit ça ?** et **Téléphone Cassé** demandent 3 à 8 joueurs.
 
 ## Installation
 
@@ -119,3 +119,15 @@ Dans « Réglages du Village », l’hôte peut ajuster la durée des étapes de
 Le serveur distribue les rôles au lancement. Les rôles spéciaux sont uniques, les places restantes reviennent aux villageois. La meute peut discuter pendant son étape. Les choix validés sont définitifs. Une absence ne déclenche aucune action automatique. Une nuit sans victime est possible. Si personne ne vote, il n’y a pas d’élimination. En cas de disparition simultanée de tous les joueurs, personne ne gagne.
 
 Les votes de couverture ne comptent pas. Le rôle d’un mort est public. Les amoureux de camps opposés gagnent ensemble s’ils restent les deux derniers en vie. Les morts se taisent mais un hôte éliminé conserve les commandes du débat et du retour au lobby.
+
+## Carton Rouge
+
+De 2 à 8 joueurs, hôte compris. Pour Discord, partager uniquement le plateau. Chaque joueur ouvre le site sur son téléphone. Pour un groupe distant, utiliser la même adresse publique sur tous les appareils.
+
+Sur la manette de l’hôte, choisir Carton Rouge et ouvrir les réglages. Le cumul est activé au départ. Les options de pioche multiple, échange au 7 et rotation au 0 sont indépendantes. Par défaut, chaque tour dure 30 secondes et la victoire se joue à 300 points.
+
+- Rose ♥, cyan ◆, vert ▲ et jaune ●. Faire défiler la main horizontalement, puis glisser une carte vers le haut ou la toucher deux fois. Une carte doit correspondre à la couleur ou à la valeur visible. Les jokers demandent une couleur.
+- Après une pioche volontaire, seule la nouvelle carte peut être jouée. Pour la garder, toucher « Passer ». Un délai dépassé ne fait pas repiocher si le joueur vient de piocher.
+- Le cumul exige la même pénalité. Sans réponse possible, le serveur applique le cumul et saute le tour. À deux, Retour saute le tour adverse.
+- Après l’avant-dernière carte, les autres tours sont suspendus pendant les 3 secondes du cri. En cas d’oubli, les autres joueurs disposent de 4 secondes pour dénoncer le joueur. Seule la première dénonciation ajoute deux cartes.
+- La dernière carte clôt la manche avant tout échange ou rotation. Une dernière pénalité est appliquée avant le décompte. Les chiffres valent leur valeur, les actions colorées 20 points et chaque joker 50 points. La manche suivante commence automatiquement après le classement.

@@ -16,6 +16,7 @@ export const faces = Array.from("🐸🐙🦊🐼🐵🐯🐥🐨👽🤖🦁�
 // Configuration partagée par la vitrine, les manettes et le serveur.
 export const SITE_NAME = "NOM_DU_SITE";
 export const packs = [
+  { id: "cartes", name: "Pack Cartes", category: "Cartes", price: null },
   { id: "bluff", name: "Pack Bluff", category: "Bluff", price: null },
   { id: "dessin", name: "Pack Dessin", category: "Dessin", price: null },
 ];
@@ -116,6 +117,22 @@ export const catalogue = [
     art: "moon",
     accent: "#a692ff",
     preview: "/apercus/village.svg",
+  },
+  {
+    id: "carton-rouge",
+    name: "Carton Rouge",
+    pack: "cartes",
+    pitch: "Vide ta main et crie CARTON avant qu’on te balance !",
+    min: 2,
+    max: 8,
+    time: 20,
+    status: "free",
+    price: 0,
+    playable: true,
+    icon: "♦",
+    art: "layers",
+    accent: "#ff476f",
+    preview: "/apercus/carton.svg",
   },
 ];
 export const maximum = (id) => games.find((g) => g.id === id)?.max ?? 8;
