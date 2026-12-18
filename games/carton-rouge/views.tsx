@@ -1,3 +1,4 @@
+import { useTable, useThrow } from "./motion";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { defaults, suits } from "./rules";
 import "./cards.css";
@@ -205,106 +206,134 @@ export function Board({ m, code }: { m: Match; code: string }) {
       Math.PI / 2;
     return { x: Math.cos(angle) * 39, y: Math.sin(angle) * 34 };
   };
-  const start = position(m.last?.from),
-    end = position(m.last?.to);
-  return m.win ? (
-    <Summary m={m} />
-  ) : (
-    <div
-      className="crTable"
-      style={style({
-        "--tone": tint[idx(m.suit)],
-        "--x": start.x + "vw",
-        "--y": start.y + "dvh",
-        "--tx": end.x + "vw",
-        "--ty": end.y + "dvh",
-      })}
-    >
-      <div className="crTitle">
-        CARTON ROUGE · {code} · Manche {m.round} ·{" "}
-        {m.goal ? m.goal + " pts" : "Manche unique"}
-      </div>
-      <div className="crFelt" />
-      {m.players.map((p) => {
-        const { x, y } = position(p.id);
-        return (
-          <div
-            className={"crSeat " + (m.active === p.id ? "crActive" : "")}
-            key={p.id}
-            style={{ left: 50 + x + "%", top: 50 + y + "%" }}
-          >
-            <div className="crFan">
-              {Array.from({ length: Math.min(10, p.count) }, (_, i) => (
-                <i
-                  key={i}
-                  style={{
-                    transform:
-                      "rotate(" +
-                      (i - (Math.min(10, p.count) - 1) / 2) * 8 +
-                      "deg)",
-                  }}
+  const table = useTable(m);
+  const [pile, setPile] = useState({ round: m.round, cards: [m.top] });
+  if (pile.cards.at(-1)?.key !== m.top.key)
+    setPile({
+      round: m.round,
+      cards:
+        pile.round === m.round ? [...pile.cards.slice(-2), m.top] : [m.top],
+    });
+  return (
+    <>
+      <div
+        ref={table}
+        className="crTable"
+        style={style({
+          "--tone": tint[idx(m.suit)],
+        })}
+      >
+        <div className="crTitle">
+          <b>Carton Rouge</b> <span>{code}</span> · Manche {m.round} ·{" "}
+          {m.goal ? m.goal + " pts" : "Manche unique"}
+        </div>
+        <div className="crFelt">
+          <div className="crStitch" />
+        </div>
+        {m.players.map((p) => {
+          const { x, y } = position(p.id);
+          return (
+            <div
+              className={"crSeat " + (m.active === p.id ? "crActive" : "")}
+              key={p.id}
+              style={{ left: 50 + x + "%", top: 50 + y + "%" }}
+            >
+              <div className="crFan">
+                {Array.from({ length: Math.min(10, p.count) }, (_, i) => (
+                  <i
+                    key={i}
+                    style={{
+                      transform:
+                        "rotate(" +
+                        (i - (Math.min(10, p.count) - 1) / 2) * 8 +
+                        "deg)",
+                    }}
+                  >
+                    <Face />
+                  </i>
+                ))}
+              </div>
+              <b style={{ color: p.color }}>
+                {p.face} {p.name}
+              </b>
+              <small>
+                {p.count} carte{p.count !== 1 ? "s" : ""} · {p.score} pts
+              </small>
+              {m.last?.skip === p.id && <em key={m.last.event}>⊘</em>}
+            </div>
+          );
+        })}
+        <div className="crMid">
+          <div>
+            {info(m)} · <Clock m={m} />
+          </div>
+          <div className="crCenter">
+            <div className="crDeck">
+              <Face />
+            </div>
+            <strong key={m.dir}>{direction(m)}</strong>
+            <div className="crPile">
+              {pile.cards.map((c, i) => (
+                <div
+                  key={c.key}
+                  className={i === pile.cards.length - 1 ? "crTop" : "crUnder"}
                 >
-                  <Face />
-                </i>
+                  <Face c={c} />
+                </div>
               ))}
             </div>
-            <b style={{ color: p.color }}>
-              {p.face} {p.name}
-            </b>
-            <small>
-              {p.count} carte{p.count !== 1 ? "s" : ""} · {p.score} pts
-            </small>
-            {m.last?.skip === p.id && <em key={m.last.event}>⊘</em>}
           </div>
-        );
-      })}
-      <div className="crMid">
-        <div>
-          {info(m)} · <Clock m={m} />
+          <b style={{ color: tint[idx(m.suit)] }}>
+            {glyph[idx(m.suit)]} {m.suit}{" "}
+            {m.debt > 0 && <span className="crDebt">+{m.debt}</span>}
+          </b>
         </div>
-        <div className="crCenter">
-          <Face />
-          <strong key={m.top.key + "dir"}>{direction(m)}</strong>
-          <div key={m.top.key} className={m.last ? "crFly" : ""}>
-            <Face c={m.top} />
+        {m.last?.to && (
+          <div
+            className="crPenalty"
+            key={m.last.event}
+            style={{
+              left: 50 + position(m.last.to).x + "%",
+              top: 50 + position(m.last.to).y + "%",
+            }}
+          >
+            +{m.last.amount}
           </div>
-        </div>
-        <b style={{ color: tint[idx(m.suit)] }}>
-          {glyph[idx(m.suit)]} {m.suit}{" "}
-          {m.debt > 0 && <span className="crDebt">+{m.debt}</span>}
-        </b>
+        )}
+        {(m.notice || m.last?.rotation || m.last?.exchange) && (
+          <div key={m.notice || m.top.key} className="crAlert">
+            {m.notice ||
+              (m.last?.rotation
+                ? "Rotation des mains !"
+                : "Échange avec " + who(m, m.last?.exchange)?.name)}
+          </div>
+        )}
       </div>
-      {m.last?.to && (
-        <div className="crPenalty" key={m.last.event}>
-          {Array.from({ length: Math.min(6, m.last.amount || 0) }, (_, i) => (
-            <i key={i} style={{ animationDelay: i * 0.08 + "s" }}>
-              <Face />
-            </i>
-          ))}
-          <b>+{m.last.amount}</b>
+      {m.win && (
+        <div className="crFinish">
+          <Summary m={m} />
         </div>
       )}
-      {(m.notice || m.last?.rotation || m.last?.exchange) && (
-        <div key={m.notice || m.top.key} className="crAlert">
-          {m.notice ||
-            (m.last?.rotation
-              ? "Rotation des mains !"
-              : "Échange avec " + who(m, m.last?.exchange)?.name)}
-        </div>
-      )}
-    </div>
+    </>
   );
 }
 function Hand({ m, id, send }: { m: Match; id: string; send: Send }) {
   const [selected, select] = useState(""),
     [choice, choose] = useState<Card>();
+  const { lift, release } = useThrow();
+  const source = useRef<HTMLElement | null>(null);
   const down = useRef({ x: 0, y: 0 }),
     tap = useRef({ key: "", time: 0 });
   const play = (c: Card, extra?: object) => {
     if (!c.ok) return;
     if (!extra && (!c.suit || (m.swap && c.value === "7"))) {
+      release();
       choose(c);
       return;
+    }
+    if (source.current) {
+      lift(source.current);
+      release(true);
     }
     send("playCard", { key: c.key, step: m.step, ...extra });
     choose(undefined);
@@ -327,6 +356,14 @@ function Hand({ m, id, send }: { m: Match; id: string; send: Send }) {
       <div className="crControls">
         {choice ? (
           <>
+            <div
+              className="crPicked"
+              ref={(el) => {
+                if (el) source.current = el.firstElementChild as HTMLElement;
+              }}
+            >
+              <Face c={choice} />
+            </div>
             <strong>
               {choice.suit ? "Avec qui échanger ?" : "Choisis la couleur"}
             </strong>
@@ -405,13 +442,31 @@ function Hand({ m, id, send }: { m: Match; id: string; send: Send }) {
                       "--lift": Math.abs(angle) + "px",
                     })}
                     onPointerDown={(e) => {
+                      source.current = e.currentTarget
+                        .firstElementChild as HTMLElement;
                       down.current = { x: e.clientX, y: e.clientY };
                       e.currentTarget.setPointerCapture(e.pointerId);
                     }}
+                    onPointerMove={(e) => {
+                      if (
+                        !c.ok ||
+                        !e.currentTarget.hasPointerCapture(e.pointerId) ||
+                        !source.current
+                      )
+                        return;
+                      const dx = e.clientX - down.current.x,
+                        dy = down.current.y - e.clientY;
+                      if (dy > 7 && dy > Math.abs(dx))
+                        lift(source.current, dx, dy);
+                    }}
+                    onPointerCancel={() => release()}
                     onPointerUp={(e) => {
                       const dx = Math.abs(e.clientX - down.current.x),
                         dy = down.current.y - e.clientY;
-                      if (dx > 30 && dx > dy) return;
+                      if (dx > 30 && dx > dy) {
+                        release();
+                        return;
+                      }
                       if (
                         dy > 40 ||
                         (tap.current.key === c.key &&
@@ -420,12 +475,17 @@ function Hand({ m, id, send }: { m: Match; id: string; send: Send }) {
                         tap.current.key = "";
                         play(c);
                       } else {
+                        release();
                         select(c.key);
                         tap.current = { key: c.key, time: Date.now() };
                       }
                     }}
                     onClick={(e) => {
-                      if (e.detail === 0) play(c);
+                      if (e.detail === 0) {
+                        source.current = e.currentTarget
+                          .firstElementChild as HTMLElement;
+                        play(c);
+                      }
                     }}
                   >
                     <Face c={c} />
