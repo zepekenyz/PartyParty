@@ -337,8 +337,8 @@ function start(roster, notify, online = () => true, options = defaults) {
         state.choices = [...votes];
       }
     }
-    if (me.role === "seer" && vision) state.vision = vision;
-    if (me.role === "witch" && phase === "witch")
+    if (!me.dead && me.role === "seer" && vision) state.vision = vision;
+    if (!me.dead && me.role === "witch" && phase === "witch")
       state.potions = { victim, life, poison, saved };
     if (phase === "hunter" && id === hunter) state.shoot = true;
     return state;

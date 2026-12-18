@@ -1,4 +1,23 @@
 import test from "node:test";
+
+test("Une sorcière éliminée ne reçoit plus la cible nocturne", (t) => {
+  const { v, go, act, ids } = setup(t, 5, { ghosts: false });
+  const [wolf] = ids("wolf");
+  const [witch] = ids("witch");
+  const [target] = ids("villager");
+  go("wolf");
+  act(wolf, witch);
+  go("dawn");
+  assert.ok(v(witch).players.find((p) => p.id === witch).dead);
+  go("wolf");
+  act(wolf, target);
+  go("witch");
+  assert.equal(v(witch).potions, undefined);
+  assert.equal(v().potions, undefined);
+  assert.ok(act(witch, null, { type: "save" }));
+  go("dawn");
+  assert.equal(v().fallen[0].id, target);
+});
 import assert from "node:assert/strict";
 import village, { winner } from "./server.js";
 import { deck, defaults } from "./rules.js";

@@ -522,6 +522,11 @@ export function Remote({
                   <em>{icons[role]}</em>
                   {names[role]}
                   <small>{tips[role]}</small>
+                  {m.vision && (
+                    <small>
+                      Vision de la nuit · {m.vision.name} · {names[m.vision.role]}
+                    </small>
+                  )}
                   {m.pack && (
                     <small>
                       Meute ·{" "}
