@@ -23,12 +23,13 @@ export function sameWord(a, b) {
     (one.endsWith("al") && many === one.slice(0, -2) + "aux");
   return x === y || plural(x, y) || plural(y, x);
 }
+import { alarm } from "../shared/alarm.js";
 export default { start };
 function start(roster, notify, online = () => true) {
   if (roster.length < 3 || roster.length > 8)
     throw Error("Il faut entre 3 et 8 joueurs.");
-  const deck = shuffle(bank);
-  const players = roster.map(({ id, name, face, color }) => ({
+  let deck = shuffle(bank);
+  let players = roster.map(({ id, name, face, color }) => ({
     id,
     name,
     face,
@@ -41,7 +42,7 @@ function start(roster, notify, online = () => true) {
   }));
   const find = (id) => players.find((p) => p.id === id);
   // La rotation et la paire restent privées, même dans les statistiques publiques.
-  const uses = new Map(players.map((p) => [p.id, 0]));
+  let uses = new Map(players.map((p) => [p.id, 0]));
   let turn = 0,
     previous,
     spy,
@@ -49,7 +50,6 @@ function start(roster, notify, online = () => true) {
     other,
     phase,
     until,
-    timer,
     step,
     orders,
     slot,
@@ -57,19 +57,17 @@ function start(roster, notify, online = () => true) {
     selected,
     stolen,
     counts;
-  function stop() {
-    clearTimeout(timer);
-  }
+  const clock = alarm(
+    { nextClue, beginVote, tally, verdict, judge, fail, ranking, after },
+    notify,
+  );
+  const stop = clock.stop;
   function enter(name, ms, next) {
     stop();
     phase = name;
     step = randomUUID();
     until = ms ? Date.now() + ms : 0;
-    if (ms)
-      timer = setTimeout(() => {
-        next();
-        notify();
-      }, ms);
+    if (ms) clock.set(ms, next);
   }
   function round() {
     const pair = deck[turn++];
@@ -95,7 +93,7 @@ function start(roster, notify, online = () => true) {
   }
   function nextClue() {
     while (++slot < orders.length) {
-      if (online(orders[slot].id)) return enter("clue", 30000, nextClue);
+      if (online(orders[slot].id)) return enter("clue", 20000, nextClue);
     }
     enter("debate", 60000, beginVote);
   }
@@ -108,13 +106,17 @@ function start(roster, notify, online = () => true) {
     const highest = Math.max(0, ...counts.values());
     const leaders = players.filter((p) => (counts.get(p.id) || 0) === highest);
     selected = leaders.length === 1 ? leaders[0].id : null;
-    enter("ballots", 1800 + votes.size * 650, () =>
-      enter("verdict", 3500, () => {
-        if (selected === spy && online(spy))
-          enter("guess", 20000, () => finish(false));
-        else finish(false);
-      }),
-    );
+    enter("ballots", 1800 + votes.size * 650, verdict);
+  }
+  function verdict() {
+    enter("verdict", 3500, judge);
+  }
+  function judge() {
+    if (selected === spy && online(spy)) enter("guess", 20000, fail);
+    else fail();
+  }
+  function fail() {
+    finish(false);
   }
   function finish(success) {
     stolen = success;
@@ -132,9 +134,14 @@ function start(roster, notify, online = () => true) {
       }
       p.total += p.gain;
     }
-    enter("result", 8500, () =>
-      enter("scores", 6000, () => (turn === 5 ? enter("end", 0) : round())),
-    );
+    enter("result", 8500, ranking);
+  }
+  function ranking() {
+    enter("scores", 6000, after);
+  }
+  function after() {
+    if (turn === 5) enter("end", 0);
+    else round();
   }
   function advance() {
     const present = players.filter((p) => online(p.id));
@@ -189,6 +196,8 @@ function start(roster, notify, online = () => true) {
       state.lap = 1 + Math.floor(slot / players.length);
     }
     if (id !== undefined) {
+      // Le rôle n'est dit à chacun qu'une fois la manche résolue.
+      if (find(id) && phase === "result") state.traitor = id === spy;
       if (find(id) && ["secret", "clue", "debate", "vote"].includes(phase))
         state.word = id === spy ? other : common;
       if (phase === "guess" && id === spy) state.prompt = true;
@@ -213,6 +222,52 @@ function start(roster, notify, online = () => true) {
     act,
     disconnect,
     stop,
+    get due() {
+      return clock.due;
+    },
+    tick: clock.fire,
+    save: () => ({
+      clock: clock.save(),
+      deck,
+      players,
+      uses,
+      turn,
+      previous,
+      spy,
+      common,
+      other,
+      phase,
+      until,
+      step,
+      orders,
+      slot,
+      votes,
+      selected,
+      stolen,
+      counts,
+    }),
+    load(saved) {
+      clock.load(saved.clock);
+      ({
+        deck,
+        players,
+        uses,
+        turn,
+        previous,
+        spy,
+        common,
+        other,
+        phase,
+        until,
+        step,
+        orders,
+        slot,
+        votes,
+        selected,
+        stolen,
+        counts,
+      } = saved);
+    },
     get finished() {
       return phase === "end";
     },

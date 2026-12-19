@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import game from "./server.js";
+import { themes } from "./rules.js";
 import bank from "./questions.json" with { type: "json" };
 function setup(t, size = 3) {
   t.mock.timers.enable({ apis: ["Date", "setTimeout"] });
@@ -19,12 +20,12 @@ function setup(t, size = 3) {
   const next = () => t.mock.timers.tick(view().remaining);
   return { ids, session, view, act, answer, vote, next };
 }
-test("60 questions classiques distinctes et seuil de joueurs", () => {
-  assert.equal(bank.length, 60);
-  assert.equal(new Set(bank.map((q) => q.question)).size, 60);
-  assert.ok(
-    bank.every((q) => q.categorie === "classique" && q.question.trim()),
-  );
+test("120 questions distinctes en quatre thèmes et seuil de joueurs", () => {
+  assert.equal(bank.length, 120);
+  assert.equal(new Set(bank.map((q) => q.question)).size, 120);
+  for (const theme of Object.keys(themes))
+    assert.ok(bank.filter((q) => q.categorie === theme).length >= 20);
+  assert.ok(bank.every((q) => themes[q.categorie] && q.question.trim()));
   assert.throws(() => game.start([{}, {}], () => {}));
   assert.throws(() => game.start(Array(9).fill({}), () => {}));
 });

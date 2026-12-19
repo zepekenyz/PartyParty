@@ -1,0 +1,328 @@
+/* Réactions, chrono et fin de partie */
+.fnBar {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 4vw max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #06070e 35%);
+}
+.fnBar button {
+  flex: 1;
+  max-width: 64px;
+  min-height: 48px;
+  font-size: 24px;
+  background: #171929;
+  border: 1px solid #ffffff2b;
+}
+.fnBar button.sent {
+  opacity: 1 !important;
+  transform: translateY(-8px) scale(1.15);
+}
+.phone:has(.fnBar) {
+  padding-bottom: 80px;
+}
+/* Le clavier et les grandes zones de jeu gardent toute la place. */
+.phone:has(
+    .remote :is(input:not([type="checkbox"]), textarea, canvas, .cfButtons)
+  )
+  .fnBar {
+  display: none;
+}
+.fnFloat,
+.fnConfetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 30;
+}
+.fnFloat > div {
+  position: absolute;
+  bottom: -14vh;
+  font-size: min(6vw, 11vh);
+  line-height: 1;
+  animation: fnRise 3.2s ease-out forwards;
+}
+.fnFloat small {
+  color: inherit;
+  font-size: max(1.5vw, 15px);
+  font-weight: 800;
+  margin-top: 0.3em;
+}
+@keyframes fnRise {
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-85vh) rotate(12deg);
+    opacity: 0;
+  }
+}
+.fnConfetti i {
+  position: absolute;
+  top: -4vh;
+  width: 0.8vw;
+  height: 1.5vw;
+  border-radius: 2px;
+  animation: fnFall linear 2 both;
+}
+@keyframes fnFall {
+  to {
+    transform: translateY(112vh) rotate(760deg);
+  }
+}
+.fnTime {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.2vh;
+  transform-origin: left;
+  background: linear-gradient(90deg, #ff70cd, var(--cyan) 35%, var(--lime));
+}
+.fnRank {
+  display: grid;
+  justify-items: center;
+  font: 400 1.5em var(--display);
+}
+.fnRank span {
+  font-size: 3.2em;
+  line-height: 1.15;
+}
+.fnMood {
+  display: block;
+  font-size: 2.6em;
+  line-height: 1.25;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fnConfetti {
+    display: none;
+  }
+  .fnFloat > div {
+    bottom: 30vh;
+  }
+}
+
+/* Lobby et choix du jeu */
+.uiJoined {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.uiJoined > span {
+  font-size: 5em;
+  line-height: 1.1;
+}
+.phone .remote .uiJoined > h2 {
+  font-size: 1.7em;
+  letter-spacing: -0.04em;
+  color: white;
+}
+.uiJoined p {
+  margin: 0;
+}
+.cards button {
+  position: relative;
+}
+.cards .uiWish {
+  position: absolute;
+  top: 0.4em;
+  right: 0.5em;
+  font-size: 1.25em;
+  letter-spacing: 0;
+}
+.phone .cards .uiWish {
+  top: -0.5em;
+  right: 0;
+  font-size: 1em;
+}
+.cards .uiShort > span,
+.cards .uiShort > div {
+  opacity: 0.42;
+}
+.phone .uiPitch {
+  margin: 0;
+  font-size: 15px;
+}
+.phone .remote:has(.cards) {
+  align-self: start;
+}
+.uiHome {
+  text-align: center;
+  color: #c4c6d6;
+  padding: 10px;
+}
+.ruPanel button {
+  min-height: 48px;
+}
+.tv .ruPanel {
+  width: min(92vw, 480px);
+  font-size: 18px;
+}
+
+/* Carton Rouge : toute la main visible, un seul appui pour jouer */
+.crRemote .crScroll {
+  overflow: hidden auto;
+  touch-action: pan-y;
+  margin: 0 -3vw;
+  flex: 1;
+  min-height: 0;
+}
+.crRemote .crHand {
+  --cw: clamp(58px, 16.6vw, 78px);
+  width: auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 9px 7px;
+  padding: 10px 2px 18px;
+}
+.crRemote .crHand button,
+.crRemote .crHand button + button {
+  touch-action: pan-y;
+  transform: none;
+  margin-left: 0;
+}
+.crRemote .crHand button.legal {
+  transform: translateY(-5px);
+}
+.crRemote .crControls {
+  min-height: 0;
+}
+.crPlayers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.crPlayers span {
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: #ffffff14;
+  font-size: 14px;
+}
+.crPlayers .last {
+  background: #ff3567;
+}
+.crPlayers .now {
+  background: var(--lime);
+  color: #0a0c05;
+  font-weight: 800;
+}
+
+/* Consignes du moment */
+.phone .csTodo,
+.phone .cfTodo {
+  padding: 9px;
+  border-radius: 10px;
+  background: #ffffff12;
+  color: white;
+  font-size: 15px;
+}
+.ipChoices button {
+  flex-direction: column;
+  gap: 2px;
+}
+.ipChoices .ipClues {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.lmIdeas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lmIdeas button {
+  padding: 9px 13px;
+  min-height: 44px;
+  background: var(--surface);
+  border: 1px solid #ffffff36;
+  font-size: 15px;
+}
+.phone .lmPad form {
+  gap: 2dvh;
+}
+
+/* Téléphones : tailles homogènes, et message centré quand il n'y a rien à toucher */
+.phone .uiPlaying :is(.ipPad, .qaPad, .tcPad, .lmPad) > h2 {
+  font-size: clamp(24px, 7.5vw, 34px);
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+.phone .remote.uiPlaying:not(:has(button, input, textarea, canvas)) {
+  align-self: center;
+  padding: 0 0 8dvh;
+}
+.phone .uiPlaying .ipPad > small,
+.phone .uiPlaying .ipPad > p,
+.phone .uiPlaying .qaPad > small,
+.phone .uiPlaying .qaPad > p {
+  font-size: 16px;
+}
+.ipPad,
+.ipChoices > * {
+  min-width: 0;
+}
+.phone .vRemote > strong {
+  font-size: 21px;
+  line-height: 1.25;
+}
+.phone .vRemote p {
+  font-size: 16px;
+}
+.phone .vRemote .vTargets button {
+  min-height: 56px;
+  font-size: 17px;
+}
+.phone .vChat form button {
+  flex: 0 0 52px;
+}
+/* La barre de réactions ne recouvre jamais les boutons de fin. */
+.phone:has(.fnBar) .remote:has(.crRemote) {
+  height: calc(
+    100dvh - 165px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+}
+.tv .cfRecap.uiMany {
+  font-size: min(1.45vw, 2.5vh);
+  gap: 0.6vh 0.5vw;
+  max-height: none;
+}
+.phone .cfRecap.uiMany {
+  font-size: 12px;
+  gap: 4px;
+  max-height: none;
+}
+.uiMany span {
+  padding: 0.3em 0.6em;
+}
+
+.phone .vRemote .cta {
+  background: var(--lime);
+  color: #0a0c05;
+}
+.phone .cfTodo,
+.phone .uiPlaying .cfIntro :is(p, small) {
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+/* Neuf à douze joueurs sur la TV */
+.tv .slots.uiFull {
+  gap: 1vh 0.64em;
+}
+.tv .slots.uiFull article {
+  height: 10.2vh;
+}
+.cards .uiWish {
+  padding: 0 0.3em;
+  border-radius: 8px;
+  background: #080911d9;
+  color: white;
+  font-style: normal;
+  font-weight: 800;
+}

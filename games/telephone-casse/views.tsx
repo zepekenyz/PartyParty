@@ -1,4 +1,4 @@
-import {gameName,SITE_NAME} from "../catalog";
+import { gameName, SITE_NAME } from "../catalog";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -6,9 +6,11 @@ import {
   Download,
   Timer,
   MessagesSquare,
+  Lightbulb,
   ArrowRight,
 } from "lucide-react";
 import { Drawing, Picture, paint, type Stroke } from "../shared/Drawing";
+import { ideas } from "./idees";
 import "./style.css";
 
 type Player = { id: string; name: string; color: string; face: string };
@@ -213,7 +215,7 @@ function download(m: Match, index: number) {
     if (!blob) return;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = SITE_NAME+"-chaine-" + (index + 1) + ".png";
+    a.download = SITE_NAME + "-chaine-" + (index + 1) + ".png";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }, "image/png");
@@ -222,7 +224,9 @@ export function Board({ match: m, code }: Props & { code: string }) {
   const msg = m.messages;
   return (
     <div className="ipBoard tcBoard">
-      <div className="ipBrand">{gameName('telephone-casse')} · {code}</div>
+      <div className="ipBrand">
+        {gameName("telephone-casse")} · {code}
+      </div>
       {m.phase === "end" ? (
         <>
           <h2>Les prix de la soirée</h2>
@@ -398,6 +402,19 @@ function Editor({ match: m, send, id, online }: Pad) {
           <small>{text.length}/60</small>
         </label>
       )}
+      {m.number === 1 && (
+        <button
+          className="secondary"
+          onClick={() => {
+            const others = ideas.filter((x) => x !== text);
+            const idea = others[Math.floor(Math.random() * others.length)];
+            set(idea);
+            update(idea);
+          }}
+        >
+          <Lightbulb /> Donne-moi une idée
+        </button>
+      )}
       <button
         className="cta"
         disabled={!online}
@@ -429,7 +446,7 @@ export function Remote(props: Pad) {
             </button>
             {!canReplay && <small>Trois joueurs minimum</small>}
             <button className="secondary" onClick={() => send("back")}>
-              Retour au lobby
+              Changer de jeu
             </button>
           </>
         ) : (

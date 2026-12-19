@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { names, composition, defaults, deck } from "./rules";
+import { icons, tips } from "./roles";
 import { context } from "../../client/sound";
 import "./village.css";
 type Role = keyof typeof names;
@@ -36,23 +37,6 @@ export type Match = {
   history?: string[];
   shoot?: boolean;
   done?: boolean;
-};
-const icons = {
-  wolf: "🐺",
-  witch: "⚗️",
-  seer: "🔮",
-  cupid: "🏹",
-  hunter: "🎯",
-  villager: "🕯️",
-};
-const tips = {
-  wolf: "Décide avec ta meute qui dévorer. Atteignez la moitié des survivants.",
-  witch:
-    "Une vie à sauver, une mort à donner. Chaque potion ne sert qu’une fois.",
-  seer: "Chaque nuit, découvre le rôle d’une personne.",
-  cupid: "La première nuit, lie deux destins. Si l’un meurt, l’autre aussi.",
-  hunter: "À ta mort, tu as 20 secondes pour emmener quelqu’un avec toi.",
-  villager: "Observe les réactions, discute et élimine les loups.",
 };
 export function Config({
   options,
@@ -227,7 +211,8 @@ function Roster({ m }: { m: Match }) {
             </b>
             {p.role && (
               <small>
-                {icons[p.role]} {names[p.role]} {death?.reason}
+                {icons[p.role]} {names[p.role]}
+                {death && " · " + death.reason}
               </small>
             )}
             {m.voted?.includes(p.id) && <small>✓ A voté</small>}
@@ -361,7 +346,7 @@ function Actions({ m, id, send }: { m: Match; id: string; send: Send }) {
               onChange={(e) => type(e.target.value)}
               placeholder="Parler à la meute…"
             />
-            <button>Envoyer</button>
+            <button aria-label="Envoyer">➤</button>
           </form>
         </div>
       )}
@@ -524,7 +509,8 @@ export function Remote({
                   <small>{tips[role]}</small>
                   {m.vision && (
                     <small>
-                      Vision de la nuit · {m.vision.name} · {names[m.vision.role]}
+                      Vision de la nuit · {m.vision.name} ·{" "}
+                      {names[m.vision.role]}
                     </small>
                   )}
                   {m.pack && (
@@ -559,8 +545,10 @@ export function Remote({
       {(me?.dead || !dark(m)) && <Roster key={"roster-" + m.step} m={m} />}
       {end && host && (
         <>
-          <button onClick={() => send("replay")}>Rejouer</button>
-          <button onClick={() => send("back")}>Retour au lobby</button>
+          <button className="cta" onClick={() => send("replay")}>
+            Rejouer
+          </button>
+          <button onClick={() => send("back")}>Changer de jeu</button>
         </>
       )}
       {m.history?.map((s, i) => (

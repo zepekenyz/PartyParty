@@ -116,7 +116,9 @@ function Stage({ m, mine = false }: { m: Match; mine?: boolean }) {
         <p>
           +{m.count} point{m.count !== 1 ? "s" : ""}
         </p>
-        <div className="cfRecap">
+        <div
+          className={"cfRecap" + ((m.recap?.length ?? 0) > 18 ? " uiMany" : "")}
+        >
           {m.recap?.map((x) => (
             <span key={x}>{x}</span>
           ))}
@@ -173,6 +175,25 @@ export function Board({ m }: { m: Match }) {
     <div className="cfBoard">
       <small>CHRONO FOLIE　/　MANCHE {m.round} SUR 3</small>
       <Stage m={m} />
+      {["live", "pause", "fault", "judge", "recap"].includes(m.phase) && (
+        <div className="cfStrip">
+          {m.teams.map((t, i) => (
+            <div
+              key={i}
+              className={i === m.team ? "now" : ""}
+              style={{ color: colors[i] }}
+            >
+              <span>{t.name}</span>
+              <strong>{t.score}</strong>
+              <small>
+                {t.ids
+                  .map((id) => m.players.find((p) => p.id === id)?.face)
+                  .join(" ")}
+              </small>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -218,7 +239,15 @@ export function Remote({ m, id, host, send }: RemoteProps<Match>) {
         {group < 0 ? "Tu joueras à la prochaine manche" : m.teams[group].name}
       </small>
       {group === m.team && !mine && m.phase === "live" && (
-        <strong>Devinez !</strong>
+        <>
+          <strong>Devinez !</strong>
+          <p className="cfTodo">Crie tes réponses à voix haute.</p>
+        </>
+      )}
+      {group >= 0 && group !== m.team && m.phase === "live" && (
+        <p className="cfTodo">
+          Écoute bien : au moindre mot interdit, appuie sur Faute !
+        </p>
       )}
       <Stage m={m} mine={mine} />
       {m.word && (
@@ -285,7 +314,7 @@ export function Remote({ m, id, host, send }: RemoteProps<Match>) {
           <button onClick={() => send("replay")}>
             Rejouer avec les mêmes équipes
           </button>
-          <button onClick={() => send("back")}>Retour au lobby</button>
+          <button onClick={() => send("back")}>Changer de jeu</button>
         </>
       )}
     </div>

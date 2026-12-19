@@ -14,7 +14,7 @@ export const colors = [
 ];
 export const faces = Array.from("🐸🐙🦊🐼🐵🐯🐥🐨👽🤖🦁🦉");
 // Configuration partagée par la vitrine, les manettes et le serveur.
-export const SITE_NAME = "NOM_DU_SITE";
+export const SITE_NAME = "PartyParty";
 export const packs = [
   { id: "teams", name: "Pack Équipes", category: "Équipes", price: null },
   { id: "cartes", name: "Pack Cartes", category: "Cartes", price: null },
@@ -28,6 +28,20 @@ export const catalogue = [
     name: "Le Menteur",
     pack: "bluff",
     pitch: "Invente une réponse plus crédible que la vérité.",
+    rules: [
+      [
+        "✍️",
+        "Une phrase à trou s’affiche. Invente une fausse réponse qui a l’air vraie.",
+      ],
+      [
+        "🗳️",
+        "Toutes les réponses sont mélangées. Vote pour celle que tu crois vraie.",
+      ],
+      [
+        "🏆",
+        "Marque des points en trouvant la vérité et en piégeant les autres.",
+      ],
+    ],
     min: 2,
     max: 8,
     time: 15,
@@ -37,39 +51,64 @@ export const catalogue = [
     icon: "🤥",
     art: "masks",
     accent: "#ff59b6",
-    preview: "/apercus/bluff.gif",
+    preview: "/apercus/le-menteur.jpg",
   },
   {
     id: "imposteur",
     name: "L’Imposteur",
     pack: "bluff",
     pitch: "Un mot différent, deux indices. Repère l’intrus.",
+    rules: [
+      [
+        "🤫",
+        "Tout le monde reçoit le même mot, sauf un joueur. Personne ne sait qui a le mot différent.",
+      ],
+      [
+        "💬",
+        "Chacun donne un seul mot d’indice, deux fois. Sois précis, mais pas trop.",
+      ],
+      [
+        "🕵️",
+        "Débattez puis votez. Un imposteur démasqué peut encore voler la victoire en devinant votre mot.",
+      ],
+    ],
     min: 3,
     max: 8,
     time: 25,
-    status: "soon",
-    price: null,
+    status: "free",
+    price: 0,
     playable: true,
     icon: "🕵",
     art: "print",
     accent: "#4cecff",
-    preview: "/apercus/indice.gif",
+    preview: "/apercus/imposteur.jpg",
   },
   {
     id: "qui-a-ecrit",
-    name: "Qui a écrit ça ?",
+    name: "Qui a écrit ça ?",
     pack: "bluff",
     pitch: "Reconnais tes amis à leurs réponses anonymes.",
+    rules: [
+      [
+        "✍️",
+        "Réponds à la question sur ton téléphone. Sois franc ou imite quelqu’un.",
+      ],
+      ["👀", "Les réponses s’affichent sans nom. Devine qui a écrit chacune."],
+      [
+        "🏆",
+        "Marque des points en trouvant les auteurs et en trompant tes amis.",
+      ],
+    ],
     min: 3,
     max: 8,
     time: 15,
-    status: "soon",
-    price: null,
+    status: "free",
+    price: 0,
     playable: true,
     icon: "✍️",
     art: "messages",
     accent: "#c0ff38",
-    preview: "/apercus/texte.gif",
+    preview: "/apercus/qui-a-ecrit.jpg",
   },
   {
     id: "faussaire",
@@ -91,23 +130,39 @@ export const catalogue = [
     id: "telephone-casse",
     name: "Téléphone Cassé",
     pack: "dessin",
-    pitch: "Une phrase, un dessin… Que reste-t-il à la fin ?",
+    pitch: "Une phrase, un dessin… Que reste-t-il à la fin ?",
+    rules: [
+      ["✍️", "Écris une phrase. Elle passe en secret à un autre joueur."],
+      ["🎨", "Il la dessine, le suivant décrit le dessin, et ainsi de suite."],
+      ["😂", "À la fin, découvrez ensemble ce que chaque phrase est devenue."],
+    ],
     min: 3,
     max: 8,
     time: 15,
-    status: "soon",
-    price: null,
+    status: "free",
+    price: 0,
     playable: true,
     icon: "☎",
     art: "phone",
     accent: "#ff9566",
-    preview: "/apercus/telephone.gif",
+    preview: "/apercus/telephone-casse.jpg",
   },
   {
     id: "village",
     name: "Le Village",
     pack: "bluff",
     pitch: "La nuit, les loups chassent. Le jour, démasque-les.",
+    rules: [
+      [
+        "🌙",
+        "La nuit, les loups choisissent une victime et les rôles spéciaux agissent en secret.",
+      ],
+      ["☀️", "Le jour, débattez et votez pour éliminer un suspect."],
+      [
+        "🏆",
+        "Le village gagne s’il élimine tous les loups. Les loups gagnent s’ils sont aussi nombreux que les autres.",
+      ],
+    ],
     min: 5,
     max: 12,
     time: 30,
@@ -117,13 +172,24 @@ export const catalogue = [
     icon: "🌙",
     art: "moon",
     accent: "#a692ff",
-    preview: "/apercus/village.svg",
+    preview: "/apercus/village.jpg",
   },
   {
     id: "carton-rouge",
     name: "Carton Rouge",
     pack: "cartes",
-    pitch: "Vide ta main et crie CARTON avant qu’on te balance !",
+    pitch: "Vide ta main et crie CARTON avant qu’on te balance !",
+    rules: [
+      [
+        "🃏",
+        "Pose une carte de la même couleur ou de la même valeur. Sinon, pioche.",
+      ],
+      ["📣", "Quand il te reste une seule carte, appuie vite sur CARTON !"],
+      [
+        "👉",
+        "Si quelqu’un oublie, dénonce-le pour lui faire piocher 2 cartes. Le premier à vider sa main gagne la manche.",
+      ],
+    ],
     min: 2,
     max: 8,
     time: 20,
@@ -133,13 +199,24 @@ export const catalogue = [
     icon: "♦",
     art: "layers",
     accent: "#ff476f",
-    preview: "/apercus/carton.svg",
+    preview: "/apercus/carton-rouge.jpg",
   },
   {
     id: "chrono-folie",
     name: "Chrono Folie",
     pack: "teams",
-    pitch: "Parle, donne un indice, puis mime avant la sonnerie !",
+    pitch: "Parle, donne un indice, puis mime avant la sonnerie !",
+    rules: [
+      [
+        "🗣️",
+        "Fais deviner un maximum de mots à ton équipe avant la fin du chrono.",
+      ],
+      [
+        "🔁",
+        "Trois manches avec les mêmes mots : on parle, puis un seul mot, puis on mime.",
+      ],
+      ["🚨", "L’équipe adverse voit le mot et peut signaler une faute."],
+    ],
     min: 4,
     max: 12,
     time: 25,
@@ -149,13 +226,24 @@ export const catalogue = [
     icon: "⏱",
     art: "timer",
     accent: "#c0ff38",
-    preview: "/apercus/chrono.svg",
+    preview: "/apercus/chrono-folie.jpg",
   },
   {
     id: "codes-secrets",
     name: "Codes Secrets",
     pack: "teams",
     pitch: "Un indice pour retrouver vos mots sans déclencher la bombe.",
+    rules: [
+      [
+        "🕵️",
+        "Chaque équipe a un espion. Lui seul sait quels mots sont à elle.",
+      ],
+      [
+        "💬",
+        "Il donne un mot d’indice et un nombre. Son équipe touche les mots qui correspondent.",
+      ],
+      ["💣", "Trouvez tous vos mots en premier, sans jamais toucher la bombe."],
+    ],
     min: 4,
     max: 12,
     time: 20,
@@ -165,10 +253,13 @@ export const catalogue = [
     icon: "◎",
     art: "radar",
     accent: "#44eaff",
-    preview: "/apercus/codes.svg",
+    preview: "/apercus/codes-secrets.jpg",
   },
 ];
-export const maximum = (id) => games.find((g) => g.id === id)?.max ?? 8;
+export const EMOTES = ["😂", "🔥", "👏", "😱", "🤥", "❤️"];
+// Sans jeu choisi, la salle accueille le plus grand groupe possible.
+export const maximum = (id) =>
+  games.find((g) => g.id === id)?.max ?? maxPlayers;
 export const games = catalogue.filter((g) => g.playable);
 export const minimum = (id) => games.find((g) => g.id === id)?.min ?? 2;
 export const gameName = (id) => catalogue.find((g) => g.id === id)?.name ?? "";

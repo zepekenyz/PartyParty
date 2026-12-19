@@ -17,7 +17,7 @@ Sous PowerShell, utiliser npm.cmd à la place de npm si les scripts sont bloqué
 1. Relier le PC et les téléphones au même réseau Wi-Fi. Brancher la TV en HDMI ou partager l’écran du PC. Ouvrir http://localhost:3001 et cliquer sur **Créer une partie**. Passer en plein écran avec F11 si souhaité.
 2. Scanner le QR avec chaque téléphone ou ouvrir l’adresse affichée, par exemple http://192.168.1.42:3001/join et saisir les quatre lettres. localhost sur un téléphone désigne le téléphone lui-même.
 3. Choisir un pseudo, un avatar et une couleur. Le premier arrivé reçoit la couronne. Pour simuler deux téléphones sur PC, utiliser deux profils de navigateur distincts. Deux onglets partagent le stockage et reprennent la même place.
-4. Appuyer sur **Je suis prêt** sur chaque appareil. L’hôte choisit une carte et lance la partie. Le plateau compte de 3 à 1. L’hôte revient au lobby avec son téléphone. Le bouton haut-parleur du plateau coupe les sons. La vibration dépend du navigateur et peut être indisponible en HTTP ou sur iPhone.
+4. Appuyer sur **Je suis prêt** sur chaque appareil. L’hôte choisit une carte et lance la partie. Les règles s’affichent 20 secondes, ou jusqu’à ce que l’hôte touche **C’est parti !**, puis le plateau compte de 3 à 1. Le bouton **?** du téléphone rouvre les règles à tout moment. Le bouton de sortie permet à l’hôte d’arrêter la partie pour tout le monde. L’hôte revient au lobby avec son téléphone. Le bouton haut-parleur du plateau coupe les sons. La vibration dépend du navigateur et peut être indisponible en HTTP ou sur iPhone.
 5. En pleine manche, fermer la manette puis rouvrir l’accueil ou /join dans le même navigateur. Le code et le jeton privé sont enregistrés dans localStorage. La manette retrouve son adresse /join/ABCD, son identité, ses points et la phase en cours. L’avatar devient gris pendant l’absence. L’hôte dispose de 30 secondes après détection de la déconnexion avant la transmission du rôle. Une salle sans aucun joueur connecté expire après 15 minutes.
 6. Sur un autre navigateur, saisir le code et le même pseudo, puis demander à reprendre la place. L’hôte vérifie la demande et peut la refuser ou l’accepter dans la minute. L’accord invalide l’ancien jeton. Si l’hôte est absent, attendre le transfert à un autre joueur connecté. Sans joueur habilité, aucune reprise sans jeton n’est possible.
 7. Le navigateur décide de l’affichage et du libellé de l’avertissement de sortie. Tester aussi le passage en arrière-plan et le verrouillage sur l’appareil cible.
@@ -31,11 +31,11 @@ Dans Windows, exécuter `ipconfig` et relever l’IPv4 de la carte Wi-Fi active.
 - `npm test` vérifie les trois banques, la confidentialité, les délais, les manches, les points et les salles Socket.io.
 - `npm run build` vérifie TypeScript puis compile le client dans client/dist. Après compilation, npm start relance le serveur sans recompiler. Après modification du client, relancer npm run dev ou refaire npm run build puis actualiser le navigateur.
 - client/main.tsx contient les deux écrans React, la reprise de session et les commandes. client/style.css associe Tailwind et styles personnalisés.
-- server/index.js démarre le serveur. server/rooms.js contrôle les droits, les places et les transitions. Les commandes cmd reçoivent un accusé de réception et state diffuse une vue adaptée à chaque connexion. Ne jamais transmettre les jetons privés aux autres joueurs.
+- server/index.js démarre le serveur. server/rooms.js gère les connexions, les places et les échéances. server/commands.js contrôle les droits et les transitions. server/state.js convertit une salle en données et inversement. server/store.js enregistre les salles dans Redis ou en mémoire. Les commandes cmd reçoivent un accusé de réception et state diffuse une vue adaptée à chaque connexion. Ne jamais transmettre les jetons privés aux autres joueurs.
 
 ## Téléphone Cassé
 
-De 3 à 8 joueurs, hôte compris. Chaque personne invente sa propre phrase dans un champ vide, sans suggestion. Les textes sont limités à 60 caractères. Le groupe joue simultanément pendant 45 secondes pour la phrase initiale, 75 secondes pour chaque dessin et 40 secondes pour chaque description. Valider tous les téléphones accélère le passage à l’étape suivante.
+De 3 à 8 joueurs, hôte compris. Chaque personne invente sa propre phrase dans un champ vide. Le bouton **Donne-moi une idée** propose une phrase à ceux qui bloquent. Les textes sont limités à 60 caractères. Le groupe joue simultanément pendant 45 secondes pour la phrase initiale, 75 secondes pour chaque dessin et 40 secondes pour chaque description. Valider tous les téléphones accélère le passage à l’étape suivante.
 
 La rotation fait participer chacun une fois à chaque chaîne. Dès quatre joueurs, elle évite de recevoir deux fois de suite le travail de la même personne. À trois, la contribution unique à chaque chaîne impose le même voisin. Le plateau ne reçoit aucun texte ni dessin pendant la création. Chaque manette reçoit le dernier maillon non vide et son propre brouillon.
 
@@ -47,7 +47,7 @@ Avant de rejouer ou de revenir au lobby, télécharger sur le grand écran les c
 
 ## Qui a écrit ça ?
 
-De 3 à 8 joueurs, hôte compris. Le serveur choisit quatre questions sans répétition parmi les 60 entrées de catégorie classique dans games/qui-a-ecrit/questions.json.
+De 3 à 8 joueurs, hôte compris. Le serveur choisit quatre questions sans répétition dans le thème réglé par l’hôte : Classique (60 questions), Entre potes, En famille ou Soirée (20 chacun). Les questions sont dans games/qui-a-ecrit/questions.json.
 
 1. Chaque personne a 60 secondes pour écrire une réponse de 60 caractères maximum. Répondre sincèrement ou imiter un ami. Les avatars indiquent qui a validé. Même sans réponse, on vote à chaque devinette.
 2. Le plateau affiche chaque texte dans un ordre aléatoire. Tout le monde dispose de 20 secondes pour accuser quelqu’un d’autre. Le téléphone compare un reçu personnel au numéro aléatoire de la réponse, même si deux textes sont identiques. Seule la personne concernée voit le rappel de diversion. Le serveur ne transmet pas le lien entre un texte et un joueur avant la révélation.
@@ -59,12 +59,12 @@ Les vibrations signalent le début de chaque vote et la révélation de sa propr
 
 ## L’Imposteur
 
-Sélectionner la carte **L’Imposteur** sur le téléphone de l’hôte. Il faut 3 à 8 joueurs prêts, hôte compris. Le plateau ne compte pas. Pour simuler trois manettes, utiliser trois profils de navigation indépendants.
+Sélectionner la carte **L’Imposteur** sur le téléphone de l’hôte. Il faut 3 à 8 joueurs, hôte compris. Le plateau ne compte pas. Pour simuler trois manettes, utiliser trois profils de navigation indépendants.
 
 Chaque partie comporte cinq manches. Le serveur mélange les 60 paires de games/imposteur/mots.json et choisit leur sens au hasard. Il évite de donner deux fois de suite le rôle au même joueur et tire au sort parmi les joueurs connectés qui l’ont eu le moins souvent.
 
 1. Pendant huit secondes, chacun mémorise son mot. Le bouton Masquer protège des regards voisins. Les deux mots restent absents du plateau jusqu’au résultat.
-2. Deux tours se déroulent dans des ordres aléatoires. À ton tour, donne un seul mot de 20 caractères maximum en 30 secondes. Un indice qui contient un des deux mots est refusé. Un tour manqué ou déconnecté est passé. À la reconnexion, le joueur retrouve son mot et la phase en cours.
+2. Deux tours se déroulent dans des ordres aléatoires. À ton tour, donne un seul mot de 20 caractères maximum en 20 secondes. Un indice qui contient un des deux mots est refusé. Un tour manqué ou déconnecté est passé. À la reconnexion, le joueur retrouve son mot et la phase en cours.
 3. Discuter à voix haute pendant une minute. L’hôte peut avancer au vote. Chacun a ensuite 30 secondes pour désigner une autre personne. Les votes sont dévoilés après clôture. En cas d’égalité en tête ou d’abstention générale, l’imposteur gagne.
 4. Si le groupe démasque l’imposteur, il a 20 secondes et un essai pour deviner le mot commun. Les majuscules, accents et pluriels simples sont tolérés. Le plateau révèle ensuite les deux mots.
 5. Chaque joueur ordinaire qui a identifié l’imposteur marque 500 points, même en cas d’égalité ou de victoire volée. Tous les joueurs ordinaires marquent 500 points supplémentaires si l’imposteur est désigné et échoue. L’imposteur marque 1 500 points s’il échappe au vote ou 1 000 s’il vole la victoire.
@@ -75,7 +75,7 @@ Le module games/imposteur/server.js conserve les mots, les rôles, les bulletins
 
 ## Le Menteur
 
-Choisir **Le Menteur** puis **Lancer la partie** lorsque tous les joueurs sont prêts. Chaque partie utilise six questions différentes parmi les quarante du fichier games/le-menteur/questions.json. Chaque fiche contient une URL de vérification. Le domaine apparaît au moment de la solution.
+Choisir **Le Menteur** puis **Lancer la partie**. Chaque partie utilise six questions différentes parmi les 101 du fichier games/le-menteur/questions.json. Chaque fiche contient une URL de vérification. Le domaine apparaît au moment de la solution.
 
 1. Inventer une réponse de 40 caractères maximum en 60 secondes. Les différences de casse, d’accents et d’espaces sont ignorées. La solution est refusée et le joueur peut réessayer pendant le temps restant. Les bluffs identiques sont réunis.
 2. Voter en 30 secondes. Tous les auteurs d’un même bluff le voient verrouillé. Sans réponse à temps, on attend la manche suivante. Si personne ne répond, la solution apparaît directement. Chaque phase de saisie se termine dès que tous les participants concernés ont validé.
@@ -89,8 +89,8 @@ Le nombre de places inclut les joueurs en attente, dans la limite de huit ou de 
 
 Créer un dossier sous games et une entrée dans games/catalog.js. Le dossier exemple illustre les deux vues statiques. Le dossier le-menteur montre le cycle complet et la séparation des données.
 
-- Inscrire le module serveur dans server/rooms.js. La fonction start reçoit la liste des joueurs avec identifiant, pseudo, couleur et avatar, puis une fonction de notification. Aucun jeton de reconnexion ne lui est transmis.
-- La session expose view(id) pour le plateau ou la manette, act(id, commande) pour les actions contrôlées, stop() pour libérer les minuteries et finished pour autoriser la revanche. Ajouter les commandes du futur jeu au gestionnaire cmd. Le serveur identifie le joueur par sa connexion.
+- Inscrire le module serveur dans server/state.js. La fonction start reçoit la liste des joueurs avec identifiant, pseudo, couleur et avatar, puis une fonction de notification. Aucun jeton de reconnexion ne lui est transmis.
+- La session expose view(id) pour le plateau ou la manette, act(id, commande) pour les actions contrôlées, stop() pour libérer les minuteries et finished pour autoriser la revanche. Déclarer chaque étape minutée avec games/shared/alarm.js, puis exposer due, tick(), save() et load() : save doit contenir toutes les variables de la partie. Le test games/shared/sauvegarde.test.js le vérifie. Ajouter les commandes du futur jeu à la liste de server/commands.js. Le serveur identifie le joueur par sa connexion.
 - Dans client/main.tsx, enregistrer Board et Remote et typer les données transmises pour le nouveau jeu. Le Menteur emploie un identifiant de manche pour refuser les anciennes validations. Le serveur conserve la solution, les auteurs et les votes jusqu’aux révélations. Seul client/dist est servi publiquement. Ne jamais importer les solutions dans les vues React.
 
 
@@ -100,17 +100,25 @@ Créer un dossier sous games et une entrée dans games/catalog.js. Le dossier ex
 
 Le projet partyparty compile le client dans client/dist. En HTTPS, le navigateur utilise directement WebSocket sur /api/socket-io. En HTTP local, il utilise le serveur Node classique. Pour tester en famille, ouvrir la page principale sur le grand écran et scanner son QR code. La version en ligne ne demande pas le même Wi-Fi.
 
-Les salles sont conservées dans la mémoire de la fonction Node. Cette version est adaptée aux essais. Une reconnexion sur une autre instance, une mise en veille du serveur ou un redéploiement peuvent interrompre une salle. Pour une utilisation à grande échelle, il faudra partager l’état entre instances. La version locale reste disponible avec npm run dev.
+### Base Redis (nécessaire en ligne)
+
+1. Dans le tableau de bord Vercel, ouvrir le projet, puis **Storage**, et ajouter une base Redis depuis la Marketplace. Choisir une région proche de celle des fonctions.
+2. La relier au projet. Vérifier dans **Settings > Environment Variables** que `REDIS_URL` (ou `KV_URL`) existe. L’adresse doit commencer par `redis://` ou `rediss://`. Une URL REST en https ne convient pas.
+3. Redéployer. Sans cette variable, le site fonctionne mais les journaux affichent « REDIS_URL absente » et les salles peuvent être perdues.
+
+Chaque action recharge la salle, la modifie et l’enregistre avec un numéro de version. Deux instances peuvent donc servir la même salle et un redémarrage ne l’efface pas. Les échéances sont enregistrées avec la partie. Vercel ferme chaque connexion après 5 minutes au plus (`maxDuration`) : les appareils se reconnectent seuls, et une absence de moins de 6 secondes n’est pas signalée aux autres joueurs. Une salle sans joueur expire après 15 minutes. Après une mise à jour qui modifie les données d’un jeu, les parties déjà en cours peuvent être à relancer.
+
+La version locale reste disponible avec npm run dev. Sans `REDIS_URL`, elle garde les salles en mémoire jusqu’à l’arrêt du serveur.
 
 ## Vitrine et catalogue
 
-Dans `games/catalog.js`, modifier `SITE_NAME` pour renommer le site. Les packs et les fiches du catalogue regroupent les durées, les effectifs, les prix et les aperçus (GIF dans `client/public/apercus`). Le statut commercial pilote le badge, tandis que `playable` détermine les jeux accessibles en salle. Le Faussaire est une fiche provisoire sans module jouable.
+Dans `games/catalog.js`, modifier `SITE_NAME` pour renommer le site. Les packs et les fiches du catalogue regroupent les durées, les effectifs, les prix, les règles affichées (`rules`) et les aperçus (captures dans `client/public/apercus`). Le statut commercial pilote le badge, tandis que `playable` détermine les jeux accessibles en salle. Le Faussaire est une fiche provisoire sans module jouable, masquée sur le site.
 
-Sur téléphone tactile étroit, le code ouvre la manette existante. Le lien « Découvrir le site » ouvre la vitrine. La démo du Menteur utilise quatre joueurs fictifs en local. Les comptes, les pages légales et les liens sociaux sont provisoires.
+Sur téléphone tactile étroit, le code ouvre la manette existante. Le lien « Découvrir le site » ouvre la vitrine. La démo du Menteur utilise quatre joueurs fictifs en local. Les pages légales sont provisoires.
 
 ## Le Village
 
-Créer la salle et connecter au moins un téléphone. L’hôte compte comme joueur. Dans « Choisir un jeu », sélectionner **Le Village** pour ouvrir les places 9 à 12. Le QR code reste visible pendant le choix. Les autres jeux gardent leur plafond de huit joueurs.
+Créer la salle et connecter au moins un téléphone. L’hôte compte comme joueur. La salle accepte jusqu’à 12 personnes, puis chaque jeu applique son propre maximum. Le QR code reste visible pendant le choix.
 
 Sur Discord, partager uniquement l’onglet du plateau et son audio. Chaque personne ouvre la même adresse publique sur son téléphone et saisit le code. En local, utiliser le Wi-Fi et le QR code. Une adresse privée du réseau domestique ne fonctionne pas à distance.
 
@@ -126,7 +134,7 @@ De 2 à 8 joueurs, hôte compris. Pour Discord, partager uniquement le plateau. 
 
 Sur la manette de l’hôte, choisir Carton Rouge et ouvrir les réglages. Le cumul est activé au départ. Les options de pioche multiple, échange au 7 et rotation au 0 sont indépendantes. Par défaut, chaque tour dure 30 secondes et la victoire se joue à 300 points.
 
-- Rose ♥, cyan ◆, vert ▲ et jaune ●. Faire défiler la main horizontalement, puis glisser une carte vers le haut ou la toucher deux fois. Une carte doit correspondre à la couleur ou à la valeur visible. Les jokers demandent une couleur.
+- Rose ♥, cyan ◆, vert ▲ et jaune ●. Toute la main est visible. Toucher une carte allumée pour la poser. Une carte doit correspondre à la couleur ou à la valeur visible. Les jokers demandent une couleur.
 - Après une pioche volontaire, seule la nouvelle carte peut être jouée. Pour la garder, toucher « Passer ». Un délai dépassé ne fait pas repiocher si le joueur vient de piocher.
 - Le cumul exige la même pénalité. Sans réponse possible, le serveur applique le cumul et saute le tour. À deux, Retour saute le tour adverse.
 - Après l’avant-dernière carte, les autres tours sont suspendus pendant les 3 secondes du cri. En cas d’oubli, les autres joueurs disposent de 4 secondes pour dénoncer le joueur. Seule la première dénonciation ajoute deux cartes.

@@ -101,7 +101,7 @@ function Status({ m }: { m: Match }) {
             ? "Pause · espion absent"
             : m.teams[m.team].name +
               " · " +
-              (m.clue ? label(m.clue) : "Indice attendu")}
+              (m.clue ? label(m.clue) : "L’espion cherche un indice…")}
         </strong>
       )}
     </>
@@ -142,9 +142,22 @@ export function Board({ m }: { m: Match }) {
         {m.teams.map((t, i) => (
           <div key={i}>
             <strong style={{ color: colors[i] }}>{t.name}</strong>
+            <ul>
+              {t.ids
+                .filter((id) => !m.retired.includes(id))
+                .map((id) => (
+                  <li
+                    key={id}
+                    style={{ opacity: m.online.includes(id) ? 1 : 0.45 }}
+                  >
+                    {player(m, id)?.face} {player(m, id)?.name}
+                    {m.spies.includes(id) && <em>Espion</em>}
+                  </li>
+                ))}
+            </ul>
             {m.history
               .filter((h) => h.team === i)
-              .slice(-6)
+              .slice(-3)
               .map((h, k) => (
                 <div key={k}>{label(h)}</div>
               ))}
@@ -184,6 +197,19 @@ export function Remote({ m, id, send, host }: RemoteProps<Match>) {
       document.removeEventListener("visibilitychange", cancel);
     };
   }, [m.step, selected]);
+  // Une consigne claire pour chaque rôle, à chaque moment.
+  const todo = !["clue", "guess"].includes(m.phase)
+    ? ""
+    : !active
+      ? "L’autre équipe joue. Écoute bien son indice !"
+      : m.phase === "clue"
+        ? spy
+          ? "Révèle la grille, puis donne un mot et le nombre de cartes visées."
+          : "Ton espion cherche un indice…"
+        : agent
+          ? "Touche le mot auquel ton espion pense." +
+            (m.manual ? "" : " La majorité l’emporte.")
+          : "";
   const act = (type: string, data = {}) =>
     send(type, { step: m.step, ...data });
   return (
@@ -196,6 +222,7 @@ export function Remote({ m, id, send, host }: RemoteProps<Match>) {
           : "Mission " + m.turn}
       </small>
       <Status m={m} />
+      {todo && <p className="csTodo">{todo}</p>}
       <Grid
         m={m}
         secret={held && spy}
@@ -304,14 +331,14 @@ export function Remote({ m, id, send, host }: RemoteProps<Match>) {
       {host &&
         (m.phase === "replace" ||
           (m.phase === "guess" && !m.agents.length)) && (
-          <button onClick={() => send("back")}>Retour au lobby</button>
+          <button onClick={() => send("back")}>Changer de jeu</button>
         )}{" "}
       {host && m.phase === "end" && (
         <>
           <button className="tmYes" onClick={() => send("replay")}>
             Rejouer
           </button>
-          <button onClick={() => send("back")}>Retour au lobby</button>
+          <button onClick={() => send("back")}>Changer de jeu</button>
         </>
       )}
     </div>

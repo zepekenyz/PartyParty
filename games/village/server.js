@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { deck, defaults, names, valid } from "./rules.js";
+import { alarm } from "../shared/alarm.js";
 export default { start };
 export function winner(alive, lovers) {
   const wolves = alive.filter((p) => p.role === "wolf").length;
@@ -25,7 +26,7 @@ function start(roster, notify, online = () => true, options = defaults) {
   if (n < 5 || n > 12 || !valid(options)) throw Error("Composition invalide");
   const roles = deck(n, options);
   if (roles.length !== n) throw Error("Trop de rôles");
-  const players = roster.map(({ id, name, face, color }) => ({
+  let players = roster.map(({ id, name, face, color }) => ({
     id,
     name,
     face,
@@ -38,7 +39,6 @@ function start(roster, notify, online = () => true, options = defaults) {
   let phase,
     step,
     until,
-    timer,
     line,
     night = 0,
     lovers = [],
@@ -58,21 +58,31 @@ function start(roster, notify, online = () => true, options = defaults) {
     history = [],
     runoff = false,
     acted = new Set();
-  function stop() {
-    clearTimeout(timer);
-  }
-  function enter(key, text, seconds, next) {
+  const steps = {
+    dusk,
+    nightfall,
+    see,
+    hunt,
+    brew,
+    dawn,
+    resolve,
+    shoot,
+    finale,
+    debate,
+    vote,
+    ballots,
+    sentence,
+  };
+  const clock = alarm(steps, notify);
+  const stop = clock.stop;
+  function enter(key, text, seconds, next, ...args) {
     stop();
     phase = key;
     line = text;
     step = randomUUID();
     acted.clear();
     until = Date.now() + seconds * 1000;
-    if (next)
-      timer = setTimeout(() => {
-        next();
-        notify();
-      }, seconds * 1000);
+    if (next) clock.set(seconds * 1000, next, ...args);
   }
   function dusk() {
     night++;
@@ -81,9 +91,11 @@ function start(roster, notify, online = () => true, options = defaults) {
     fallen = [];
     votes.clear();
     chat = [];
-    enter("dusk", "La nuit tombe sur le village…", 4, () =>
-      night === 1 ? link() : see(),
-    );
+    enter("dusk", "La nuit tombe sur le village…", 4, nightfall);
+  }
+  function nightfall() {
+    if (night === 1) link();
+    else see();
   }
   function link() {
     enter(
@@ -97,12 +109,13 @@ function start(roster, notify, online = () => true, options = defaults) {
     enter("seer", "Un regard traverse la brume…", options.night, hunt);
   }
   function hunt() {
-    enter("wolf", "Les ombres rôdent entre les maisons.", options.night, () => {
-      const top = leaders(votes);
-      victim = top.length ? top[randomInt(top.length)] : undefined;
-      votes.clear();
-      enter("witch", "Une dernière lumière vacille…", options.night, dawn);
-    });
+    enter("wolf", "Les ombres rôdent entre les maisons.", options.night, brew);
+  }
+  function brew() {
+    const top = leaders(votes);
+    victim = top.length ? top[randomInt(top.length)] : undefined;
+    votes.clear();
+    enter("witch", "Une dernière lumière vacille…", options.night, dawn);
   }
   function kill(id, reason) {
     const p = find(id);
@@ -131,7 +144,7 @@ function start(roster, notify, online = () => true, options = defaults) {
           .map((x) => find(x.id).name + " (" + x.reason + ")")
           .join(", ") || "Aucune victime"),
     );
-    afterDeath = debate;
+    afterDeath = "debate";
     enter(
       "dawn",
       fallen.length
@@ -148,7 +161,7 @@ function start(roster, notify, online = () => true, options = defaults) {
         "hunter",
         find(hunter).name + " prépare son dernier tir.",
         20,
-        () => shoot(),
+        shoot,
       );
     camp = winner(living(), lovers);
     if (camp)
@@ -156,19 +169,21 @@ function start(roster, notify, online = () => true, options = defaults) {
         "final",
         "Les masques tombent…",
         2 + players.length * 0.65,
-        () =>
-          enter(
-            "end",
-            camp === "Aucun survivant"
-              ? camp
-              : camp +
-                  " remporte" +
-                  (camp.startsWith("Les") ? "nt" : "") +
-                  " la partie !",
-            0,
-          ),
+        finale,
       );
-    afterDeath();
+    steps[afterDeath]();
+  }
+  function finale() {
+    enter(
+      "end",
+      camp === "Aucun survivant"
+        ? camp
+        : camp +
+            " remporte" +
+            (camp.startsWith("Les") ? "nt" : "") +
+            " la partie !",
+      0,
+    );
   }
   function shoot(target) {
     hunter = undefined;
@@ -182,9 +197,7 @@ function start(roster, notify, online = () => true, options = defaults) {
   }
   function debate() {
     fallen = [];
-    enter("debate", "Débattez ! Qui cache son jeu ?", options.day * 60, () =>
-      vote(),
-    );
+    enter("debate", "Débattez ! Qui cache son jeu ?", options.day * 60, vote);
   }
   function vote(ids) {
     fallen = [];
@@ -206,17 +219,19 @@ function start(roster, notify, online = () => true, options = defaults) {
       "ballots",
       "Voici les votes du village.",
       5 + votes.size * 0.4,
-      () => {
-        if (top.length > 1 && !runoff) return vote(top);
-        if (top.length === 1) kill(top[0], "Vote");
-        afterDeath = dusk;
-        enter(
-          "verdict",
-          fallen.length ? "Le village a tranché." : "Personne n’est éliminé.",
-          6,
-          resolve,
-        );
-      },
+      sentence,
+      top,
+    );
+  }
+  function sentence(top) {
+    if (top.length > 1 && !runoff) return vote(top);
+    if (top.length === 1) kill(top[0], "Vote");
+    afterDeath = "dusk";
+    enter(
+      "verdict",
+      fallen.length ? "Le village a tranché." : "Personne n’est éliminé.",
+      6,
+      resolve,
     );
   }
   function act(id, a, host) {
@@ -302,6 +317,21 @@ function start(roster, notify, online = () => true, options = defaults) {
       } else return invalid;
     }
     acted.add(id);
+    settle();
+  }
+  // Tout le monde agit à chaque étape, rôle spécial ou non : avancer ne trahit personne.
+  function settle() {
+    const here = living().filter((p) => online(p.id));
+    if (
+      !["cupid", "seer", "wolf", "witch", "vote"].includes(phase) ||
+      !here.length ||
+      !here.every((p) => acted.has(p.id))
+    )
+      return;
+    // La voyante garde le temps de lire sa vision.
+    const ms = phase === "seer" ? 5000 : 1500;
+    until = Math.min(until, Date.now() + ms);
+    clock.hurry(ms);
   }
   function view(id) {
     const me = find(id),
@@ -347,7 +377,66 @@ function start(roster, notify, online = () => true, options = defaults) {
   return {
     view,
     act,
+    disconnect: settle,
     stop,
+    get due() {
+      return clock.due;
+    },
+    tick: clock.fire,
+    save: () => ({
+      clock: clock.save(),
+      players,
+      phase,
+      step,
+      until,
+      line,
+      night,
+      lovers,
+      vision,
+      victim,
+      life,
+      poison,
+      saved,
+      killed,
+      hunter,
+      afterDeath,
+      camp,
+      votes,
+      targets,
+      chat,
+      fallen,
+      history,
+      runoff,
+      acted,
+    }),
+    load(state) {
+      clock.load(state.clock);
+      ({
+        players,
+        phase,
+        step,
+        until,
+        line,
+        night,
+        lovers,
+        vision,
+        victim,
+        life,
+        poison,
+        saved,
+        killed,
+        hunter,
+        afterDeath,
+        camp,
+        votes,
+        targets,
+        chat,
+        fallen,
+        history,
+        runoff,
+        acted,
+      } = state);
+    },
     get finished() {
       return phase === "end";
     },

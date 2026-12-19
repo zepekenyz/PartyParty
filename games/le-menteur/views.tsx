@@ -1,7 +1,8 @@
-import {gameName} from "../catalog";
-import { useEffect, useState } from "react";
+import { gameName } from "../catalog";
+import { useEffect, useRef, useState } from "react";
 import { animate, motion } from "framer-motion";
 import { Trophy, Timer, Check, LockKeyhole } from "lucide-react";
+import { Rank } from "../../client/Fun";
 import "./style.css";
 
 type Player = {
@@ -27,6 +28,7 @@ export type Match = {
   votes: number;
   options: Option[];
   voted?: string;
+  ideas?: string[];
   reveal?: {
     id: string;
     text: string;
@@ -37,6 +39,9 @@ export type Match = {
   source?: string;
 };
 type Props = { match: Match };
+// La vérité est stockée en minuscules : sans cela, sa casse la trahirait.
+const capital = (text: string) =>
+  text.charAt(0).toLocaleUpperCase("fr") + text.slice(1);
 const format = (value: number) => value.toLocaleString("fr-FR");
 function Clock({ match: m }: Props) {
   // Uniquement l'affichage : l'expiration est décidée par le serveur.
@@ -160,7 +165,9 @@ export function Board({ match: m, code }: Props & { code: string }) {
       ));
   return (
     <div className={"lmBoard " + m.phase}>
-      <div className="lmBrand">{gameName('le-menteur')} · {code}</div>
+      <div className="lmBrand">
+        {gameName("le-menteur")} · {code}
+      </div>
       {m.phase !== "end" && <Bar match={m} />}
       {m.phase === "question" && (
         <>
@@ -199,7 +206,7 @@ export function Board({ match: m, code }: Props & { code: string }) {
             {m.options.map((o, i) => (
               <div key={o.id}>
                 <b>{i + 1}</b>
-                {o.text}
+                {capital(o.text)}
               </div>
             ))}
           </div>
@@ -219,7 +226,7 @@ export function Board({ match: m, code }: Props & { code: string }) {
           <div className="lmLabel">
             {r.truth ? "La vraie réponse" : "C’était du bluff !"}
           </div>
-          <h2>{r.text}</h2>
+          <h2>{capital(r.text)}</h2>
           {!r.truth && (
             <div className="lmNames">Proposé par {names(r.authors)}</div>
           )}
@@ -268,9 +275,32 @@ type RemoteProps = Props & {
   canReplay: boolean;
   send: (type: string, data?: object) => void;
 };
+function Outcome({ match: m, id }: Props & { id: string }) {
+  const r = m.reveal!,
+    fell = r.voters.includes(id),
+    victims = r.voters.length;
+  const [mood, text] = r.truth
+    ? fell
+      ? ["🎯", "Bien vu !"]
+      : ["🙈", "La vérité t’a échappé"]
+    : fell
+      ? ["😱", "Le piège a marché sur toi !"]
+      : r.authors.includes(id)
+        ? victims
+          ? ["😈", victims + " piégé" + (victims > 1 ? "s" : "") + " !"]
+          : ["😅", "Personne n’a mordu"]
+        : ["👀", "Regarde la TV"];
+  return (
+    <h2>
+      <span className="fnMood">{mood}</span>
+      {text}
+    </h2>
+  );
+}
 export function Remote({ match: m, id, host, canReplay, send }: RemoteProps) {
   const me = m.players.find((p) => p.id === id);
   const answered = m.answered.includes(id);
+  const bluff = useRef<HTMLInputElement>(null);
   const trapped =
     !!m.reveal &&
     !m.reveal.truth &&
@@ -282,6 +312,7 @@ export function Remote({ match: m, id, host, canReplay, send }: RemoteProps) {
   if (m.phase === "end")
     return (
       <div className="lmPad">
+        <Rank players={m.players} id={id} />
         <h2>{me ? format(me.total) + " pts" : "À toi de jouer !"}</h2>
         {host ? (
           <>
@@ -294,7 +325,7 @@ export function Remote({ match: m, id, host, canReplay, send }: RemoteProps) {
             </button>
             {!canReplay && <small>Deux joueurs connectés minimum</small>}
             <button className="secondary" onClick={() => send("back")}>
-              Retour au lobby
+              Changer de jeu
             </button>
           </>
         ) : (
@@ -312,7 +343,7 @@ export function Remote({ match: m, id, host, canReplay, send }: RemoteProps) {
   if (m.phase === "reveal")
     return (
       <div className="lmPad">
-        <h2>Regarde l'écran 👀</h2>
+        <Outcome match={m} id={id} />
         <em>+{format(me.gain)} pts</em>
       </div>
     );
@@ -351,6 +382,7 @@ export function Remote({ match: m, id, host, canReplay, send }: RemoteProps) {
               Ta fausse réponse
               <input
                 name="bluff"
+                ref={bluff}
                 placeholder="Invente un bluff…"
                 autoComplete="off"
                 maxLength={40}
@@ -358,6 +390,22 @@ export function Remote({ match: m, id, host, canReplay, send }: RemoteProps) {
               />
             </label>
             <button className="cta">Valider</button>
+            {!!m.ideas?.length && (
+              <>
+                <small>Pas d’idée ? Pioche un bluff :</small>
+                <div className="lmIdeas">
+                  {m.ideas.map((text) => (
+                    <button
+                      type="button"
+                      key={text}
+                      onClick={() => (bluff.current!.value = text)}
+                    >
+                      {capital(text)}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </form>
         )
       ) : !answered ? (
@@ -378,7 +426,7 @@ export function Remote({ match: m, id, host, canReplay, send }: RemoteProps) {
                 }
               >
                 {o.mine ? <LockKeyhole /> : <b>{i + 1}</b>}
-                {o.text}
+                {capital(o.text)}
               </button>
             ))}
           </div>

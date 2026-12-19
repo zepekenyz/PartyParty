@@ -3,10 +3,10 @@ import { clock, clean, shuffle, member, smallest } from "../equipes/server.js";
 import { randomInt } from "node:crypto";
 export default { start };
 function start(roster, notify, online, s) {
-  const c = clock(notify),
-    teams = s.teams,
+  const c = clock({ change, replace }, notify);
+  let teams = s.teams,
     players = [...roster];
-  const spies = teams.map(
+  let spies = teams.map(
     (t) =>
       t.spy ||
       shuffle(t.ids.filter((id) => !s.previous?.includes(id)))[0] ||
@@ -20,16 +20,16 @@ function start(roster, notify, online, s) {
     last = null,
     paused,
     turn = 0;
-  const words = shuffle(bank)
+  let words = shuffle(bank)
     .slice(0, 25)
     .map((x) => x.mot);
-  const types = shuffle([
+  let types = shuffle([
     ...Array(9).fill(team),
     ...Array(8).fill(1 - team),
     ...Array(7).fill(2),
     3,
   ]);
-  const shown = new Set(),
+  let shown = new Set(),
     proposals = new Map(),
     ends = new Set(),
     holds = new Map(),
@@ -101,8 +101,11 @@ function start(roster, notify, online, s) {
     if (spies.includes(id) && !paused) {
       paused = { phase: c.phase, ms: c.remaining() };
       holds.clear();
-      c.enter("pause", 20000, () => c.enter("replace"));
+      c.enter("pause", 20000, replace);
     } else check();
+  }
+  function replace() {
+    c.enter("replace");
   }
   function connect(p) {
     if (!players.some((x) => x.id === p.id)) {
@@ -227,6 +230,56 @@ function start(roster, notify, online, s) {
     disconnect,
     connect,
     stop: c.stop,
+    get due() {
+      return c.due;
+    },
+    tick: c.tick,
+    save: () => ({
+      clock: c.save(),
+      s,
+      teams,
+      players,
+      spies,
+      team,
+      clue,
+      allowed,
+      win,
+      last,
+      paused,
+      turn,
+      words,
+      types,
+      shown,
+      proposals,
+      ends,
+      holds,
+      history,
+      retired,
+    }),
+    load(saved) {
+      c.load(saved.clock);
+      ({
+        s,
+        teams,
+        players,
+        spies,
+        team,
+        clue,
+        allowed,
+        win,
+        last,
+        paused,
+        turn,
+        words,
+        types,
+        shown,
+        proposals,
+        ends,
+        holds,
+        history,
+        retired,
+      } = saved);
+    },
     get finished() {
       return win !== null;
     },

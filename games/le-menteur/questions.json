@@ -238,5 +238,371 @@
     "reponse": "pomme",
     "categorie": "Nourriture",
     "source": "https://ask.ifas.ufl.edu/publication/hs377"
+  },
+  {
+    "question": "Le basilic, un lézard d’Amérique, est célèbre car il peut courir sur ___.",
+    "reponse": "l’eau",
+    "categorie": "Animaux",
+    "source": "https://fr.wikipedia.org/wiki/Basiliscus_plumifrons"
+  },
+  {
+    "question": "Le fennec est considéré comme le plus petit ___ du monde.",
+    "reponse": "canidé",
+    "categorie": "Animaux",
+    "source": "https://fr.wikipedia.org/wiki/Fennec"
+  },
+  {
+    "question": "La baleine bleue se nourrit presque uniquement de ___.",
+    "reponse": "krill",
+    "categorie": "Animaux",
+    "source": "https://fr.wikipedia.org/wiki/Baleine_bleue"
+  },
+  {
+    "question": "Le plus gros rongeur du monde est le ___.",
+    "reponse": "capybara",
+    "categorie": "Animaux",
+    "source": "https://fr.wikipedia.org/wiki/Hydrochoerus_hydrochaeris"
+  },
+  {
+    "question": "Le poisson-clown trouve refuge parmi les ___.",
+    "reponse": "anémones",
+    "categorie": "Animaux",
+    "source": "https://fr.wikipedia.org/wiki/Poisson-clown"
+  },
+  {
+    "question": "Malgré ses rayures de zèbre, l’okapi est un proche parent de la ___.",
+    "reponse": "girafe",
+    "categorie": "Animaux",
+    "source": "https://fr.wikipedia.org/wiki/Okapi"
+  },
+  {
+    "question": "Le kakapo est le seul ___ au monde incapable de voler.",
+    "reponse": "perroquet",
+    "categorie": "Animaux",
+    "source": "https://fr.wikipedia.org/wiki/Strigops_kakapo"
+  },
+  {
+    "question": "Le dragon de Komodo est le plus grand ___ vivant.",
+    "reponse": "lézard",
+    "categorie": "Animaux",
+    "source": "https://fr.wikipedia.org/wiki/Dragon_de_Komodo"
+  },
+  {
+    "question": "La « corne » du narval est en réalité une ___.",
+    "reponse": "dent",
+    "categorie": "Animaux",
+    "source": "https://fr.wikipedia.org/wiki/Narval"
+  },
+  {
+    "question": "Le colibri est capable de voler en marche ___.",
+    "reponse": "arrière",
+    "categorie": "Animaux",
+    "source": "https://fr.wikipedia.org/wiki/Trochilidae"
+  },
+  {
+    "question": "Le diable de Tasmanie transporte ses petits dans une ___.",
+    "reponse": "poche",
+    "categorie": "Animaux",
+    "source": "https://fr.wikipedia.org/wiki/Diable_de_Tasmanie"
+  },
+  {
+    "question": "En 1957, les Soviétiques envoient en orbite une chienne nommée ___.",
+    "reponse": "Laïka",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/La%C3%AFka"
+  },
+  {
+    "question": "La tour Eiffel a été construite pour l’Exposition universelle de ___.",
+    "reponse": "1889",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/Tour_Eiffel"
+  },
+  {
+    "question": "En 1911, La Joconde est volée au Louvre par un Italien, Vincenzo ___.",
+    "reponse": "Peruggia",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/Vincenzo_Peruggia"
+  },
+  {
+    "question": "Au XVIIe siècle, les Pays-Bas se sont passionnés, jusqu’à la folie, pour des ___.",
+    "reponse": "tulipes",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/Tulipomanie"
+  },
+  {
+    "question": "L’empereur Caligula aurait voulu nommer consul son ___.",
+    "reponse": "cheval",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/Incitatus"
+  },
+  {
+    "question": "En 1783, un mouton, un canard et un ___ s’envolent à bord d’une montgolfière.",
+    "reponse": "coq",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/Montgolfi%C3%A8re"
+  },
+  {
+    "question": "En 1739, Britanniques et Espagnols entrent dans la « guerre de l’___ de Jenkins ».",
+    "reponse": "oreille",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/Guerre_de_l'oreille_de_Jenkins"
+  },
+  {
+    "question": "En 1859, Américains et Britanniques ont failli se battre à cause d’un ___.",
+    "reponse": "cochon",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/Guerre_du_cochon"
+  },
+  {
+    "question": "En 897, le pape Étienne VI fait comparaître à un procès un ___.",
+    "reponse": "cadavre",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/Concile_cadav%C3%A9rique"
+  },
+  {
+    "question": "En 1958, la Chine lance une campagne contre les rats, les mouches, les moustiques et les ___.",
+    "reponse": "moineaux",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/Campagne_des_quatre_nuisibles"
+  },
+  {
+    "question": "En 79, la ville de Pompéi est ensevelie par l’éruption du ___.",
+    "reponse": "Vésuve",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/Pomp%C3%A9i"
+  },
+  {
+    "question": "Pendant plusieurs éditions, les Jeux olympiques ont compté une épreuve de tir à la ___.",
+    "reponse": "corde",
+    "categorie": "Histoire",
+    "source": "https://fr.wikipedia.org/wiki/Tir_%C3%A0_la_corde_aux_Jeux_olympiques"
+  },
+  {
+    "question": "L’inventeur du Velcro a eu l’idée en retirant des fruits accrochés aux poils de son ___.",
+    "reponse": "chien",
+    "categorie": "Inventions",
+    "source": "https://fr.wikipedia.org/wiki/Velcro"
+  },
+  {
+    "question": "Percy Spencer a pensé au four à micro-ondes après avoir vu fondre une barre de ___.",
+    "reponse": "chocolat",
+    "categorie": "Inventions",
+    "source": "https://fr.wikipedia.org/wiki/Percy_Spencer"
+  },
+  {
+    "question": "Pour tenir sans abîmer les murs, le Post-it utilise une ___ dite « fugitive ».",
+    "reponse": "colle",
+    "categorie": "Inventions",
+    "source": "https://fr.wikipedia.org/wiki/Post-it"
+  },
+  {
+    "question": "En 1889, Nintendo est fondée pour fabriquer des ___.",
+    "reponse": "cartes à jouer",
+    "categorie": "Inventions",
+    "source": "https://fr.wikipedia.org/wiki/Nintendo"
+  },
+  {
+    "question": "Le nom Lego vient de deux mots danois qui signifient « ___ bien ».",
+    "reponse": "joue",
+    "categorie": "Inventions",
+    "source": "https://fr.wikipedia.org/wiki/Lego"
+  },
+  {
+    "question": "Avant d’être un jouet, la pâte Play-Doh servait à nettoyer le ___.",
+    "reponse": "papier peint",
+    "categorie": "Inventions",
+    "source": "https://fr.wikipedia.org/wiki/Play-Doh"
+  },
+  {
+    "question": "Le Bluetooth doit son nom à un ___ danois.",
+    "reponse": "roi",
+    "categorie": "Inventions",
+    "source": "https://fr.wikipedia.org/wiki/Bluetooth"
+  },
+  {
+    "question": "La poubelle porte le nom d’un homme qui exerçait le métier de ___.",
+    "reponse": "préfet",
+    "categorie": "Inventions",
+    "source": "https://fr.wikipedia.org/wiki/Eug%C3%A8ne_Poubelle"
+  },
+  {
+    "question": "Le sandwich doit son nom à un noble anglais, le quatrième ___ de Sandwich.",
+    "reponse": "comte",
+    "categorie": "Inventions",
+    "source": "https://fr.wikipedia.org/wiki/Sandwich"
+  },
+  {
+    "question": "La fermeture qu’on scelle d’un « zip » s’appelle en français une fermeture ___.",
+    "reponse": "à glissière",
+    "categorie": "Inventions",
+    "source": "https://fr.wikipedia.org/wiki/Fermeture_%C3%A9clair"
+  },
+  {
+    "question": "Le plus grand désert de sel du monde, le salar d’Uyuni, se trouve en ___.",
+    "reponse": "Bolivie",
+    "categorie": "Géographie",
+    "source": "https://fr.wikipedia.org/wiki/Salar_d'Uyuni"
+  },
+  {
+    "question": "Le lac le plus profond du monde est le lac ___.",
+    "reponse": "Baïkal",
+    "categorie": "Géographie",
+    "source": "https://fr.wikipedia.org/wiki/Lac_Ba%C3%AFkal"
+  },
+  {
+    "question": "La capitale de l’Australie n’est pas Sydney mais ___.",
+    "reponse": "Canberra",
+    "categorie": "Géographie",
+    "source": "https://fr.wikipedia.org/wiki/Canberra"
+  },
+  {
+    "question": "Un seul pays a un drapeau qui n’est pas un rectangle, le ___.",
+    "reponse": "Népal",
+    "categorie": "Géographie",
+    "source": "https://fr.wikipedia.org/wiki/Drapeau_du_N%C3%A9pal"
+  },
+  {
+    "question": "Sur les armoiries de l’Écosse, l’écu est encadré par deux ___.",
+    "reponse": "licornes",
+    "categorie": "Géographie",
+    "source": "https://fr.wikipedia.org/wiki/Armoiries_de_l'%C3%89cosse"
+  },
+  {
+    "question": "Dans la Somme, une commune française porte le nom très court de ___.",
+    "reponse": "Y",
+    "categorie": "Géographie",
+    "source": "https://fr.wikipedia.org/wiki/Y_(Somme)"
+  },
+  {
+    "question": "Le drapeau du ___ n’a pas le même dessin sur ses deux faces.",
+    "reponse": "Paraguay",
+    "categorie": "Géographie",
+    "source": "https://fr.wikipedia.org/wiki/Drapeau_du_Paraguay"
+  },
+  {
+    "question": "Istanbul s’étend à la fois sur l’Europe et sur l’___.",
+    "reponse": "Asie",
+    "categorie": "Géographie",
+    "source": "https://fr.wikipedia.org/wiki/Istanbul"
+  },
+  {
+    "question": "À Buñol, en Espagne, on se bat chaque année à coups de ___.",
+    "reponse": "tomates",
+    "categorie": "Géographie",
+    "source": "https://fr.wikipedia.org/wiki/Tomatina"
+  },
+  {
+    "question": "Le plus petit État du monde est le ___.",
+    "reponse": "Vatican",
+    "categorie": "Géographie",
+    "source": "https://fr.wikipedia.org/wiki/Vatican"
+  },
+  {
+    "question": "Le squelette d’un adulte compte habituellement ___ os.",
+    "reponse": "206",
+    "categorie": "Corps humain",
+    "source": "https://fr.wikipedia.org/wiki/Squelette_humain"
+  },
+  {
+    "question": "Le hoquet vient des contractions involontaires d’un muscle, le ___.",
+    "reponse": "diaphragme",
+    "categorie": "Corps humain",
+    "source": "https://fr.wikipedia.org/wiki/Hoquet"
+  },
+  {
+    "question": "Le nom savant du nombril est l’___.",
+    "reponse": "ombilic",
+    "categorie": "Corps humain",
+    "source": "https://fr.wikipedia.org/wiki/Nombril"
+  },
+  {
+    "question": "La peur du nombre treize s’appelle la ___.",
+    "reponse": "triskaïdékaphobie",
+    "categorie": "Corps humain",
+    "source": "https://fr.wikipedia.org/wiki/Triska%C3%AFd%C3%A9kaphobie"
+  },
+  {
+    "question": "La peur des araignées s’appelle l’___.",
+    "reponse": "arachnophobie",
+    "categorie": "Corps humain",
+    "source": "https://fr.wikipedia.org/wiki/Arachnophobie"
+  },
+  {
+    "question": "Au pôle nord de Saturne, les nuages dessinent un ___ géant.",
+    "reponse": "hexagone",
+    "categorie": "Espace",
+    "source": "https://fr.wikipedia.org/wiki/Hexagone_de_Saturne"
+  },
+  {
+    "question": "La planète la plus chaude du Système solaire n’est pas Mercure mais ___.",
+    "reponse": "Vénus",
+    "categorie": "Espace",
+    "source": "https://fr.wikipedia.org/wiki/V%C3%A9nus_(plan%C3%A8te)"
+  },
+  {
+    "question": "Le plus gros satellite naturel du Système solaire, ___, tourne autour de Jupiter.",
+    "reponse": "Ganymède",
+    "categorie": "Espace",
+    "source": "https://fr.wikipedia.org/wiki/Ganym%C3%A8de_(lune)"
+  },
+  {
+    "question": "Hors du Japon, le « wasabi » servi avec les sushis est souvent du ___ coloré.",
+    "reponse": "raifort",
+    "categorie": "Nourriture",
+    "source": "https://fr.wikipedia.org/wiki/Wasabi"
+  },
+  {
+    "question": "Le piquant d’un piment se mesure sur l’échelle de ___.",
+    "reponse": "Scoville",
+    "categorie": "Nourriture",
+    "source": "https://fr.wikipedia.org/wiki/%C3%89chelle_de_Scoville"
+  },
+  {
+    "question": "Le café kopi luwak est récupéré dans les excréments d’une ___.",
+    "reponse": "civette",
+    "categorie": "Nourriture",
+    "source": "https://fr.wikipedia.org/wiki/Kopi_luwak"
+  },
+  {
+    "question": "En Asie, de nombreux hôtels interdisent un fruit à l’odeur très forte, le ___.",
+    "reponse": "durian",
+    "categorie": "Nourriture",
+    "source": "https://fr.wikipedia.org/wiki/Durian"
+  },
+  {
+    "question": "Le casu marzu, un fromage sarde, se mange avec des ___ vivantes.",
+    "reponse": "larves",
+    "categorie": "Nourriture",
+    "source": "https://fr.wikipedia.org/wiki/Casu_martzu"
+  },
+  {
+    "question": "Le surströmming, spécialité suédoise très odorante, est du ___ fermenté.",
+    "reponse": "hareng",
+    "categorie": "Nourriture",
+    "source": "https://fr.wikipedia.org/wiki/Surstr%C3%B6mming"
+  },
+  {
+    "question": "Du point de vue botanique, la tomate n’est pas un légume mais un ___.",
+    "reponse": "fruit",
+    "categorie": "Nourriture",
+    "source": "https://fr.wikipedia.org/wiki/Tomate"
+  },
+  {
+    "question": "Dans le jeu Donkey Kong, Mario s’appelait d’abord ___.",
+    "reponse": "Jumpman",
+    "categorie": "Culture",
+    "source": "https://fr.wikipedia.org/wiki/Mario_(personnage)"
+  },
+  {
+    "question": "Le premier film de la saga James Bond met en scène le docteur ___.",
+    "reponse": "No",
+    "categorie": "Culture",
+    "source": "https://fr.wikipedia.org/wiki/James_Bond_007_contre_Dr_No"
+  },
+  {
+    "question": "Le tout premier message publié sur Twitter l’a été par Jack ___.",
+    "reponse": "Dorsey",
+    "categorie": "Culture",
+    "source": "https://fr.wikipedia.org/wiki/Jack_Dorsey"
   }
 ]

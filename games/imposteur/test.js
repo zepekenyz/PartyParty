@@ -65,7 +65,7 @@ test("Cinq manches, confidentialité, rotation, points et départage", (t) => {
       for (let i = 0; i < 3; i++) {
         const { lap, active, remaining } = view();
         assert.equal(lap, n);
-        assert.equal(remaining, 30000);
+        assert.equal(remaining, 20000);
         seen.add(active);
         assert.ok(act(active, "clue", { text: "deux mots" }));
         assert.ok(act(active, "clue", { text: "a".repeat(21) }));
@@ -110,6 +110,8 @@ test("Cinq manches, confidentialité, rotation, points et départage", (t) => {
     assert.equal(r.tie, outcome === "tie");
     assert.equal(r.stolen, outcome === "steal");
     assert.equal(view(spy).result, undefined);
+    assert.equal(view(spy).traitor, true);
+    assert.equal(view(x).traitor, false);
     const gain = (id) => view().players.find((p) => p.id === id).gain;
     assert.deepEqual(
       [gain(spy), gain(x), gain(y)],
@@ -138,7 +140,7 @@ test("Huit joueurs, reconnexion, délais et abstention générale", (t) => {
   offline.delete(active);
   assert.equal(view("a").word, original);
   assert.ok(act(view().active, "clue", { step, text: "ancien" }));
-  tick(29999);
+  tick(19999);
   assert.equal(view().phase, "clue");
   tick(1);
   for (let i = 0; i < 14; i++) next();

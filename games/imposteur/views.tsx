@@ -1,4 +1,4 @@
-import {gameName} from "../catalog";
+import { gameName } from "../catalog";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -10,6 +10,7 @@ import {
   Trophy,
   ArrowRight,
 } from "lucide-react";
+import { Rank } from "../../client/Fun";
 import "./style.css";
 
 type Player = {
@@ -43,6 +44,7 @@ export type Match = {
   remaining: number;
   players: Player[];
   voted: string[];
+  traitor?: boolean;
   active?: string;
   lap?: number;
   word?: string;
@@ -191,7 +193,9 @@ export function Board({ match: m, code }: Props & { code: string }) {
   const r = m.result;
   return (
     <div className="ipBoard">
-      <div className="ipBrand">{gameName('imposteur')} · {code}</div>
+      <div className="ipBrand">
+        {gameName("imposteur")} · {code}
+      </div>
       {m.phase !== "end" && <Bar match={m} key={m.step} />}
       {m.phase === "secret" && (
         <>
@@ -351,6 +355,7 @@ export function Remote({ match: m, id, host, canReplay, send }: PadProps) {
   if (m.phase === "end")
     return (
       <div className="ipPad">
+        <Rank players={m.players} id={id} />
         <h2>{me ? points(me.total) + " pts" : "Prêt à jouer ?"}</h2>
         {host ? (
           <>
@@ -363,7 +368,7 @@ export function Remote({ match: m, id, host, canReplay, send }: PadProps) {
             </button>
             {!canReplay && <small>Trois joueurs connectés minimum</small>}
             <button className="secondary" onClick={() => send("back")}>
-              Retour au lobby
+              Changer de jeu
             </button>
           </>
         ) : (
@@ -383,6 +388,9 @@ export function Remote({ match: m, id, host, canReplay, send }: PadProps) {
     <div className="ipPad">
       <Bar key={"timer-" + m.step} match={m} />
       {m.word && m.phase !== "vote" && <Secret key={m.turn} word={m.word} />}
+      {m.phase === "secret" && (
+        <p>Et si c’était toi, l’imposteur ? Personne ne le sait encore.</p>
+      )}
       {(mine || guessing) && (
         <form
           key={m.step}
@@ -444,12 +452,21 @@ export function Remote({ match: m, id, host, canReplay, send }: PadProps) {
                     onClick={() => send("vote", { target: p.id, step: m.step })}
                   >
                     <Person p={p} />
+                    <small className="ipClues">
+                      {p.clues.filter(Boolean).join(" · ") || "Aucun indice"}
+                    </small>
                   </button>
                 ))}
             </div>
           </>
         ))}
-      {(["ballots", "verdict", "result"].includes(m.phase) ||
+      {m.traitor !== undefined && (
+        <h2>
+          <span className="fnMood">{m.traitor ? "🕵️" : "🤝"}</span>
+          {m.traitor ? "C’était toi, l’imposteur !" : "Tu étais avec le groupe"}
+        </h2>
+      )}
+      {(["ballots", "verdict"].includes(m.phase) ||
         (m.phase === "guess" && !guessing)) && (
         <h2>Regarde le grand écran !</h2>
       )}

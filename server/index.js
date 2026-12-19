@@ -4,6 +4,7 @@ import { networkInterfaces } from "node:os";
 import { Server } from "socket.io";
 import { resolve } from "node:path";
 import { setup } from "./rooms.js";
+import { environmentStore } from "./store.js";
 const app = express(),
   http = createServer(app),
   io = new Server(http, { maxHttpBufferSize: 131072 });
@@ -17,7 +18,7 @@ const ip =
   ips.find((x) => x.startsWith("192.168.")) ||
   ips[0] ||
   "localhost";
-setup(io, "http://" + ip + ":" + port);
+setup(io, "http://" + ip + ":" + port, { store: environmentStore() });
 // Seul le client compilé est public. Les réponses et modules serveur restent privés.
 app.use(express.static("client/dist"));
 app.get(["/join", "/join/:code"], (_, res) =>

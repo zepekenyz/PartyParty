@@ -438,7 +438,7 @@
 }
 .ppPack > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.5vw;
 }
 .ppTile {
@@ -455,7 +455,7 @@
   border-color: var(--tint);
 }
 .ppArt {
-  height: clamp(156px, 14vw, 320px);
+  aspect-ratio: 16 / 9;
   position: relative;
   display: grid;
   place-items: center;
@@ -491,8 +491,6 @@
   object-fit: cover;
   position: absolute;
   inset: 0;
-  mix-blend-mode: screen;
-  opacity: 0.85;
 }
 .ppTile:is(:hover, :focus) .ppArt > svg {
   rotate: 8deg;
@@ -1083,4 +1081,80 @@
 }
 .ppArt span {
   z-index: 2;
+}
+
+.ppTile {
+  position: relative;
+}
+.ppHit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+.ppResume {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 1.4em;
+  color: var(--cyan);
+  font-weight: 700;
+}
+.ppSheet {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.ppSheet img {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #ffffff24;
+}
+.ppSheet h2 {
+  color: var(--tint);
+}
+.ppSheet ol {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+.ppSheet li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.35;
+}
+.ppSheet li span {
+  font-size: 1.6em;
+}
+.ppSheet .ppPrimary {
+  justify-self: center;
+}
+
+.ppSheet h2,
+.ppSheet p {
+  margin: 0;
+}
+.ppSheet img {
+  height: min(30vh, 220px);
+  object-fit: cover;
+}
+/* Le bouton reste visible même si la fiche défile. */
+.ppSheet .ppPrimary {
+  position: sticky;
+  bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .ppSheet {
+    gap: 9px;
+    font-size: 15px;
+  }
+  .ppSheet img {
+    height: 17vh;
+  }
+  .ppSheet .ppPrimary {
+    justify-self: stretch;
+    justify-content: center;
+  }
 }

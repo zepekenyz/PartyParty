@@ -1,4 +1,4 @@
-import {gameName} from "../catalog";
+import { gameName } from "../catalog";
 import { useEffect, useState } from "react";
 import { animate, motion } from "framer-motion";
 import {
@@ -9,6 +9,8 @@ import {
   Timer,
   Trophy,
 } from "lucide-react";
+import { themes } from "./rules";
+import { Rank } from "../../client/Fun";
 import "./style.css";
 
 type Player = {
@@ -65,6 +67,27 @@ type Pad = Props & {
   send: (type: string, data?: object) => void;
   canReplay: boolean;
 };
+export function Config({
+  theme,
+  send,
+}: {
+  theme: string;
+  send: (type: string, data?: object) => void;
+}) {
+  return (
+    <div className="uiThemes" role="group" aria-label="Thème des questions">
+      {Object.entries(themes).map(([id, label]) => (
+        <button
+          key={id}
+          aria-pressed={id === theme}
+          onClick={() => send("settings", { options: { theme: id } })}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
 const fmt = (n: number) => n.toLocaleString("fr-FR");
 const who = (m: Match, id: string) => m.players.find((p) => p.id === id)!;
 function Name({ p }: { p: Player }) {
@@ -231,7 +254,9 @@ export function Board({ match: m, code }: Props & { code: string }) {
   const e = m.entry;
   return (
     <div className={"ipBoard qaBoard " + m.phase}>
-      <div className="ipBrand">{gameName('qui-a-ecrit')} · {code}</div>
+      <div className="ipBrand">
+        {gameName("qui-a-ecrit")} · {code}
+      </div>
       {!["winner", "end"].includes(m.phase) && <Bar match={m} key={m.step} />}
       {m.phase === "question" && (
         <>
@@ -406,6 +431,9 @@ export function Remote(props: Pad) {
   const { match: m, id, host, canReplay, send } = props;
   const me = m.players.find((p) => p.id === id);
   const mine = !!m.entry && m.entry.key === m.receipt;
+  const guessed = m.ballots?.some(
+    ([from, to]) => from === id && to === m.author,
+  );
   useEffect(() => {
     if (!me) return;
     if (m.phase === "guess" || m.phase === "favorite") navigator.vibrate?.(95);
@@ -415,6 +443,7 @@ export function Remote(props: Pad) {
   if (m.phase === "end")
     return (
       <div className="ipPad">
+        <Rank players={m.players} id={id} />
         <h2>{me ? fmt(me.total) + " pts" : "Prêt à jouer ?"}</h2>
         {host ? (
           <>
@@ -427,7 +456,7 @@ export function Remote(props: Pad) {
             </button>
             {!canReplay && <small>Trois joueurs connectés minimum</small>}
             <button className="secondary" onClick={() => send("back")}>
-              Retour au lobby
+              Changer de jeu
             </button>
           </>
         ) : (
@@ -498,7 +527,19 @@ export function Remote(props: Pad) {
             </div>
           </>
         ))}
-      {["ballots", "reveal", "winner"].includes(m.phase) && (
+      {m.phase === "reveal" && (
+        <h2>
+          <span className="fnMood">
+            {m.author === id ? "🫣" : guessed ? "🎯" : "🙈"}
+          </span>
+          {m.author === id
+            ? "C’était ta réponse !"
+            : guessed
+              ? "Bien vu !"
+              : "Raté !"}
+        </h2>
+      )}
+      {["ballots", "winner"].includes(m.phase) && (
         <h2>Regarde le grand écran !</h2>
       )}
       {m.phase === "scores" && (

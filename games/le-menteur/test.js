@@ -19,8 +19,8 @@ function setup(t) {
     tick: (ms) => t.mock.timers.tick(ms),
   };
 }
-test("40 fiches sourcées", () => {
-  assert.equal(new Set(bank.map((x) => x.question)).size, 40);
+test("101 fiches sourcées", () => {
+  assert.equal(new Set(bank.map((x) => x.question)).size, 101);
   for (const x of bank) {
     assert.equal(x.question.split("___").length, 2);
     assert.ok(

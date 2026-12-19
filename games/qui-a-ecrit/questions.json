@@ -238,5 +238,245 @@
   {
     "question": "Quelle serait ta première décision en tant que capitaine d’un vaisseau spatial ?",
     "categorie": "classique"
+  },
+  {
+    "question": "Qui du groupe survivrait le moins longtemps sur une île déserte, et pourquoi ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Ton meilleur souvenir avec quelqu’un de cette pièce ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Le message que tu envoies toujours trop tard ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Quel talent inutile possèdes-tu ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Si le groupe ouvrait un restaurant, il s’appellerait comment ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "L’excuse que tu utilises pour annuler une sortie ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Quelle émission devrait inviter votre groupe ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Ton pire achat sur un coup de tête ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "La phrase que tes amis en ont marre d’entendre ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Quel objet emportes-tu partout sans raison ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Le plan le plus nul que tu aies accepté ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Si tes amis devaient te décrire avec un animal ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Ton emoji le plus utilisé, et pourquoi ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "La chanson que tu écoutes en cachette ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Que ferais-tu avec le téléphone d’un ami pendant une minute ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Quel ami de fiction rejoindrait votre groupe ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Le surnom que tu mériterais vraiment ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Ta plus grande fierté totalement inutile ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Qu’est-ce que tu ne prêtes à personne ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Le voyage idéal avec ce groupe ?",
+    "categorie": "potes"
+  },
+  {
+    "question": "Quelle règle de la maison aimerais-tu supprimer ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Le plat de famille que tu pourrais manger tous les jours ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "La bêtise d’enfance dont tu es encore fier ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Quelle phrase répète-t-on sans arrêt chez vous ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Si ta famille était une équipe de sport, quel serait son nom ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Le meilleur endroit pour se cacher à la maison ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Quel métier rêvais-tu de faire à six ans ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "La corvée que tu évites le plus ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Ton plus beau souvenir de vacances ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Quel animal de compagnie impossible voudrais-tu ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Le cadeau que tu aimerais refaire à quelqu’un ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Quel super-pouvoir serait utile à la maison ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Le dessin animé que tout le monde devrait revoir ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Quel objet de la maison a une drôle d’histoire ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "La recette que tu rates à chaque fois ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Quel personnage célèbre inviterais-tu à dîner ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Ton jeu de société préféré, et ta pire défaite ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Que mettrais-tu dans une capsule temporelle ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Quelle tradition inventerais-tu pour la famille ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "La chose la plus drôle entendue à table ?",
+    "categorie": "famille"
+  },
+  {
+    "question": "Ton pas de danse secret s’appelle comment ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "La chanson qui te fait lever à chaque fois ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Ton pire look de soirée ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Le premier truc que tu fais en arrivant à une fête ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Quelle célébrité inviterais-tu ce soir ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Ton excuse pour partir plus tôt ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Le thème de soirée le plus absurde ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "La chanson qu’il faudrait interdire en soirée ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Ton numéro si tu devais monter sur scène maintenant ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Le snack que tu protèges des autres ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "La pire chose à dire à un inconnu en soirée ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Que fais-tu quand tu oublies le prénom de quelqu’un ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Ton cri de victoire ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Le déguisement que tu n’oserais jamais porter ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "La photo de soirée que tu voudrais supprimer ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Quel serait ton nom de DJ ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Le défi que tu refuserais même pour 100 euros ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Ta technique pour éviter de ranger après la fête ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Le moment le plus gênant de ta dernière fête ?",
+    "categorie": "soiree"
+  },
+  {
+    "question": "Si cette soirée était un film, quel serait son titre ?",
+    "categorie": "soiree"
   }
 ]

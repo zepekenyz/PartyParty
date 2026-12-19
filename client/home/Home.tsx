@@ -1,6 +1,3 @@
-import { Radar } from "lucide-react";
-import { Layers } from "lucide-react";
-import { Moon } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -11,7 +8,6 @@ import {
 import {
   Volume2,
   VolumeX,
-  UserRound,
   Play,
   KeyRound,
   Monitor,
@@ -19,22 +15,16 @@ import {
   PartyPopper,
   Timer,
   Users,
-  LockKeyhole,
   X,
   Plus,
   ChevronDown,
-  Drama,
-  Fingerprint,
-  MessagesSquare,
-  Paintbrush,
-  PhoneCall,
   ArrowRight,
   ArrowDown,
   Check,
 } from "lucide-react";
 import {
   SITE_NAME,
-  catalogue,
+  games,
   packs,
   minPlayers,
   maxPlayers,
@@ -46,6 +36,8 @@ import { Gallery } from "./Gallery";
 import { Demo } from "./Demo";
 import "./home.css";
 
+// Le dernier mot du nom (PartyParty) prend la couleur d'accent.
+const accent = Math.max(1, SITE_NAME.search(/(?<=.)\p{Lu}\p{Ll}+$/u));
 const legal = [
   ["mentions-legales", "Mentions légales"],
   ["cgv", "CGV"],
@@ -71,7 +63,7 @@ const questions = [
   ],
   [
     "Les joueurs doivent-ils payer ?",
-    "Non. Seul l’hôte achète les packs. Rejoindre sa partie reste gratuit.",
+    "Non. Tous les jeux sont gratuits pour le moment.",
   ],
   [
     "Mes amis doivent-ils être sur le même Wi-Fi ?",
@@ -171,53 +163,19 @@ function Modal({
     </dialog>
   );
 }
-const art: Record<string, typeof Drama> = {
-  timer: Timer,
-  radar: Radar,
-  layers: Layers,
-  moon: Moon,
-  masks: Drama,
-  print: Fingerprint,
-  messages: MessagesSquare,
-  brush: Paintbrush,
-  phone: PhoneCall,
-};
 function Tile({
   game: g,
   category,
+  open,
 }: {
-  game: (typeof catalogue)[number];
+  game: (typeof games)[number];
   category: string;
+  open: () => void;
 }) {
-  const [active, set] = useState(false);
-  const Icon = art[g.art] || Drama;
-  const show = () =>
-    set(!matchMedia("(prefers-reduced-motion: reduce)").matches);
   return (
-    <div
-      className="ppTile"
-      style={{ "--tint": g.accent } as CSSProperties}
-      tabIndex={0}
-      onMouseEnter={show}
-      onFocus={show}
-      onBlur={() => set(false)}
-      onMouseLeave={() => set(false)}
-    >
+    <div className="ppTile" style={{ "--tint": g.accent } as CSSProperties}>
       <div className="ppArt">
-        {active && <img alt="" src={g.preview} />}
-        <Icon aria-hidden strokeWidth={1.65} />
-        <span className={g.status === "free" ? "ppFree" : ""}>
-          {g.status === "free" ? (
-            "Gratuit"
-          ) : (
-            <>
-              <LockKeyhole size={15} />
-              {g.status === "paid" && g.price !== null
-                ? g.price + " €"
-                : "Bientôt en boutique"}
-            </>
-          )}
-        </span>
+        <img alt={"Écran de jeu de " + g.name} src={g.preview} loading="lazy" />
       </div>
       <div className="ppCopy">
         <small>{category}</small>
@@ -229,22 +187,43 @@ function Tile({
           {g.time} min
         </div>
       </div>
+      <button className="ppHit" aria-label={"Voir " + g.name} onClick={open} />
     </div>
   );
 }
-function Catalogue() {
+function Sheet({ id, create }: { id: string; create: () => void }) {
+  const g = games.find((x) => x.id === id)!;
+  return (
+    <div className="ppSheet" style={{ "--tint": g.accent } as CSSProperties}>
+      <img alt="" src={g.preview} />
+      <h2>{g.name}</h2>
+      <p>{g.pitch}</p>
+      <ol>
+        {g.rules?.map(([icon, text]) => (
+          <li key={text}>
+            <span aria-hidden>{icon}</span>
+            {text}
+          </li>
+        ))}
+      </ol>
+      <small>
+        {g.min} à {g.max} joueurs · environ {g.time} min
+      </small>
+      <button className="ppPrimary" onClick={create}>
+        <Play fill="currentColor" />
+        Créer une partie
+      </button>
+    </div>
+  );
+}
+function Catalogue({ show }: { show: (id: string) => void }) {
   const [pack, select] = useState("all"),
     [count, number] = useState(0);
-  const filtered = packs
-    .filter((p) => pack === "all" || p.id === pack)
-    .map((p) => ({
-      ...p,
-      items: catalogue.filter(
-        (g) =>
-          g.pack === p.id && (!count || (g.min <= count && count <= g.max)),
-      ),
-    }))
-    .filter((p) => p.items.length);
+  const filtered = games.filter(
+    (g) =>
+      (pack === "all" || g.pack === pack) &&
+      (!count || (g.min <= count && count <= g.max)),
+  );
   return (
     <section className="ppWrap ppSection" id="jeux">
       <div className="ppTitle">
@@ -267,9 +246,9 @@ function Catalogue() {
               onChange={(e) => number(Number(e.target.value))}
             >
               <option value={0}>Joueurs</option>
-              {Array.from({ length: maxPlayers - 2 }, (_, i) => (
-                <option value={i + 3} key={i}>
-                  {i + 3} joueurs
+              {Array.from({ length: maxPlayers - 1 }, (_, i) => (
+                <option value={i + 2} key={i}>
+                  {i + 2} joueurs
                 </option>
               ))}
             </select>
@@ -277,24 +256,28 @@ function Catalogue() {
           </label>
         </div>
       </div>
-      {filtered.map((p) => (
-        <div key={p.id} className="ppPack">
-          <h3>{p.name}</h3>
-          <div>
-            {p.items.map((g) => (
-              <Tile key={g.id} game={g} category={p.category} />
-            ))}
-          </div>
+      <div className="ppPack">
+        <div>
+          {filtered.map((g) => (
+            <Tile
+              key={g.id}
+              game={g}
+              open={() => show(g.id)}
+              category={packs.find((p) => p.id === g.pack)!.category}
+            />
+          ))}
         </div>
-      ))}
+      </div>
       {!filtered.length && <p>Aucun jeu ne correspond à ces filtres.</p>}
     </section>
   );
 }
 function Showcase({ create }: { create: () => void }) {
   const [muted, mute] = useState(isMuted),
-    [modal, open] = useState<"account" | "join" | "demo" | null>(null),
+    [modal, open] = useState<string | null>(null),
     [compact, stick] = useState(false);
+  // Salle quittée depuis cet écran sans être supprimée.
+  const [room] = useState(() => localStorage.getItem("owner")?.split(":")[0]);
   const primary = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const onScroll = () =>
@@ -332,10 +315,6 @@ function Showcase({ create }: { create: () => void }) {
             >
               {muted ? <VolumeX /> : <Volume2 />}
             </button>
-            <button aria-label="Se connecter" onClick={() => open("account")}>
-              <UserRound />
-              <span>Se connecter</span>
-            </button>
           </div>
         </div>
       </nav>
@@ -347,8 +326,8 @@ function Showcase({ create }: { create: () => void }) {
               {minPlayers} à {maxPlayers} joueurs
             </div>
             <h1>
-              {SITE_NAME.slice(0, -4)}
-              <em>{SITE_NAME.slice(-4)}</em>
+              {SITE_NAME.slice(0, accent)}
+              <em>{SITE_NAME.slice(accent)}</em>
             </h1>
             <p>
               Ta TV, vos téléphones,
@@ -364,6 +343,11 @@ function Showcase({ create }: { create: () => void }) {
                 Rejoindre avec un code
               </button>
             </div>
+            {room && (
+              <a className="ppResume" href={"/?table=" + room}>
+                Reprendre la salle {room} <ArrowRight size={16} />
+              </a>
+            )}
           </div>
           <Devices />
           <a
@@ -396,10 +380,10 @@ function Showcase({ create }: { create: () => void }) {
         </div>
         <p className="ppNote">
           <Check />
-          Aucune application à installer. Les joueurs ne paient jamais.
+          Aucune application à installer. Tous les jeux sont gratuits.
         </p>
       </section>
-      <Catalogue />
+      <Catalogue show={open} />
       <section id="galerie" className="ppSection">
         <h2 className="ppWrap">Galerie</h2>
         <Gallery />
@@ -444,42 +428,16 @@ function Showcase({ create }: { create: () => void }) {
               {label}
             </a>
           ))}
-          <div>
-            <a href="https://www.tiktok.com/" aria-label="TikTok">
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M13 2h3a5 5 0 0 0 5 5v3a8 8 0 0 1-5-1.75V16a6.5 6.5 0 1 1-7-6.48v3.2A3.3 3.3 0 1 0 13 16Z" />
-              </svg>
-            </a>
-            <a href="https://www.instagram.com/" aria-label="Instagram">
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <rect x="3" y="3" width="18" height="18" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle cx="17.5" cy="6.5" r=".5" />
-              </svg>
-            </a>
-          </div>
         </div>
       </div>
       {modal && (
         <Modal close={() => open(null)} demo={modal === "demo"}>
           {modal === "join" ? (
             <CodeForm />
-          ) : modal === "account" ? (
-            <h2>Bientôt disponible</h2>
-          ) : (
+          ) : modal === "demo" ? (
             <Demo />
+          ) : (
+            <Sheet id={modal} create={create} />
           )}
         </Modal>
       )}

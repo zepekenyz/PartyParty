@@ -1,4 +1,5 @@
 import { randomUUID, randomInt } from "node:crypto";
+import { alarm } from "../shared/alarm.js";
 import { validDrawing } from "../shared/strokes.js";
 
 // Chaque ligne est une permutation circulaire. Des écarts successifs distincts
@@ -45,7 +46,7 @@ export default { start };
 function start(roster, notify, online = () => true) {
   const n = roster.length,
     rows = rotation(n);
-  const players = roster.map(({ id, name, color, face }) => ({
+  let players = roster.map(({ id, name, color, face }) => ({
     id,
     name,
     color,
@@ -55,23 +56,21 @@ function start(roster, notify, online = () => true) {
     const j = randomInt(i + 1);
     [players[j], players[i]] = [players[i], players[j]];
   }
-  const chains = players.map(() => []);
-  const drafts = new Map(),
+  let chains = players.map(() => []);
+  let drafts = new Map(),
     done = new Set(),
     reacted = new Set();
   let phase,
     step,
     until,
-    timer,
     round = 0,
     chain = 0,
     cursor = 0,
     reaction;
   const index = (id) => players.findIndex((p) => p.id === id);
   const assigned = (id) => rows[round].indexOf(index(id));
-  function stop() {
-    clearTimeout(timer);
-  }
+  const clock = alarm({ finish }, notify);
+  const stop = clock.stop;
   function change(next) {
     phase = next;
     step = randomUUID();
@@ -82,10 +81,7 @@ function start(roster, notify, online = () => true) {
     change(round === 0 ? "write" : round % 2 ? "draw" : "describe");
     const ms = round === 0 ? 45000 : round % 2 ? 75000 : 40000;
     until = Date.now() + ms;
-    timer = setTimeout(() => {
-      finish();
-      notify();
-    }, ms);
+    clock.set(ms, finish);
   }
   function finish() {
     stop();
@@ -237,6 +233,52 @@ function start(roster, notify, online = () => true) {
     act,
     disconnect: advance,
     stop,
+    // Les brouillons voyagent à part pour ne pas réécrire toute la salle à chaque trait.
+    draft: (id) => ({ step, value: drafts.get(id) }),
+    get drafting() {
+      return round < n;
+    },
+    mergeDrafts(saved) {
+      for (const [id, d] of Object.entries(saved))
+        if (d.step === step && index(id) >= 0 && !done.has(id))
+          drafts.set(id, d.value);
+    },
+    get due() {
+      return clock.due;
+    },
+    tick: clock.fire,
+    save: () => ({
+      clock: clock.save(),
+      players,
+      chains,
+      drafts,
+      done,
+      reacted,
+      phase,
+      step,
+      until,
+      round,
+      chain,
+      cursor,
+      reaction,
+    }),
+    load(saved) {
+      clock.load(saved.clock);
+      ({
+        players,
+        chains,
+        drafts,
+        done,
+        reacted,
+        phase,
+        step,
+        until,
+        round,
+        chain,
+        cursor,
+        reaction,
+      } = saved);
+    },
     get finished() {
       return phase === "end";
     },

@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { defaults, suits, valid } from "./rules.js";
+import { alarm } from "../shared/alarm.js";
 export const values = [
   "0",
   "1",
@@ -43,7 +44,7 @@ function start(
 ) {
   if (!valid(o) || roster.length < 2 || roster.length > 8)
     throw Error("Configuration invalide");
-  const players = roster.map(({ id, name, color, face }) => ({
+  let players = roster.map(({ id, name, color, face }) => ({
     id,
     name,
     color,
@@ -66,7 +67,6 @@ function start(
     phase,
     step,
     until,
-    timer,
     drawn,
     debt,
     round = 0,
@@ -78,19 +78,14 @@ function start(
   const top = () => discard.at(-1),
     active = () => players[current],
     next = () => at(current + dir);
-  function stop() {
-    clearTimeout(timer);
-  }
-  function enter(label, ms, callback) {
+  const clock = alarm({ timeout, returning, deal, missed, advance }, notify);
+  const stop = clock.stop;
+  function enter(label, ms, callback, ...args) {
     stop();
     phase = label;
     step = randomUUID();
     until = Date.now() + ms;
-    if (callback)
-      timer = setTimeout(() => {
-        callback();
-        notify();
-      }, ms);
+    if (callback) clock.set(ms, callback, ...args);
   }
   function deal() {
     pile = makeDeck();
@@ -157,13 +152,13 @@ function start(
   }
   function disconnect(id) {
     if (phase === "turn" && active().id === id && until > Date.now() + 1300) {
-      const deadline = until;
-      enter("turn", 1300, () =>
-        online(id) && deadline > Date.now()
-          ? enter("turn", deadline - Date.now(), timeout)
-          : timeout(),
-      );
+      enter("turn", 1300, returning, id, until);
     }
+  }
+  function returning(id, deadline) {
+    if (online(id) && deadline > Date.now())
+      enter("turn", deadline - Date.now(), timeout);
+    else timeout();
   }
   function draw() {
     notice = undefined;
@@ -226,11 +221,12 @@ function start(
     // Les deux fenêtres sont exclusives. Aucun tour ne consomme du temps pendant le cri.
     if (before === 2) {
       caller = p.id;
-      enter("call", 3000, () => {
-        p.misses++;
-        enter("report", 4000, advance);
-      });
+      enter("call", 3000, missed);
     } else advance();
+  }
+  function missed() {
+    find(caller).misses++;
+    enter("report", 4000, advance);
   }
   function act(id, a) {
     const p = find(id),
@@ -307,6 +303,52 @@ function start(
     view,
     stop,
     disconnect,
+    get due() {
+      return clock.due;
+    },
+    tick: clock.fire,
+    save: () => ({
+      clock: clock.save(),
+      players,
+      pile,
+      discard,
+      suit,
+      dir,
+      current,
+      phase,
+      step,
+      until,
+      drawn,
+      debt,
+      round,
+      caller,
+      last,
+      notice,
+      win,
+      gain,
+    }),
+    load(saved) {
+      clock.load(saved.clock);
+      ({
+        players,
+        pile,
+        discard,
+        suit,
+        dir,
+        current,
+        phase,
+        step,
+        until,
+        drawn,
+        debt,
+        round,
+        caller,
+        last,
+        notice,
+        win,
+        gain,
+      } = saved);
+    },
     get finished() {
       return phase === "end";
     },

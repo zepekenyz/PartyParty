@@ -9,11 +9,14 @@ import {
 } from "../equipes/server.js";
 export default { start };
 function start(roster, notify, online, s) {
-  const c = clock(notify),
-    teams = s.teams,
+  const c = clock(
+    { begin, timeUp, following, nextRound, refuse, abandon },
+    notify,
+  );
+  let teams = s.teams,
     players = [...roster],
     pending = [];
-  const scores = teams.map(() => 0),
+  let scores = teams.map(() => 0),
     cursor = teams.map(() => 0),
     durations = new Map(),
     stats = new Map();
@@ -29,7 +32,7 @@ function start(roster, notify, online, s) {
   const unique = new Map();
   for (const x of [...custom, ...pool.filter((x) => !prior.has(x)), ...pool])
     if (!unique.has(clean(x))) unique.set(clean(x), x);
-  const deck = shuffle([...unique.values()].slice(0, s.size));
+  let deck = shuffle([...unique.values()].slice(0, s.size));
   s.oldWords = deck;
   let round = 0,
     team = 0,
@@ -53,7 +56,7 @@ function start(roster, notify, online, s) {
     pile = shuffle(deck);
     found = [];
     for (const p of pending.splice(0)) smallest(teams).ids.push(p.id);
-    c.enter("intro", 8500, () => begin());
+    c.enter("intro", 8500, begin);
   }
   function begin() {
     // Ne pas sauter une équipe entière si le donneur suivant est encore en ligne.
@@ -77,11 +80,12 @@ function start(roster, notify, online, s) {
   }
   function run(ms) {
     startAt = Date.now();
-    c.enter("live", ms, () => {
-      record();
-      finish();
-    });
+    c.enter("live", ms, timeUp);
     if (!online(speaker)) disconnect(speaker);
+  }
+  function timeUp() {
+    record();
+    finish();
   }
   function record() {
     const word = pile[0];
@@ -95,14 +99,19 @@ function start(roster, notify, online, s) {
   function finish() {
     recycle();
     flag = null;
-    c.enter("recap", 6000, () => {
-      if (!interrupted) team = (team + 1) % teams.length;
-      if (pile.length) begin();
-      else
-        c.enter("ranking", 5500, () =>
-          round === 3 ? c.enter("end") : intro(),
-        );
-    });
+    c.enter("recap", 6000, following);
+  }
+  function following() {
+    if (!interrupted) team = (team + 1) % teams.length;
+    if (pile.length) begin();
+    else c.enter("ranking", 5500, nextRound);
+  }
+  function nextRound() {
+    if (round === 3) c.enter("end");
+    else intro();
+  }
+  function refuse() {
+    decide(false);
   }
   function decide(credit) {
     flag = null;
@@ -121,10 +130,11 @@ function start(roster, notify, online, s) {
     if (c.phase !== "live" || id !== speaker) return;
     left = c.remaining();
     record();
-    c.enter("pause", 10000, () => {
-      interrupted = true;
-      finish();
-    });
+    c.enter("pause", 10000, abandon);
+  }
+  function abandon() {
+    interrupted = true;
+    finish();
   }
   function connect(p) {
     if (!players.some((x) => x.id === p.id)) {
@@ -147,7 +157,7 @@ function start(roster, notify, online, s) {
       return;
     }
     if (c.phase === "fault" && id === speaker && a.type === "contest") {
-      c.enter("judge", 15000, () => decide(false));
+      c.enter("judge", 15000, refuse);
       return;
     }
     const group = member(teams, id);
@@ -156,7 +166,7 @@ function start(roster, notify, online, s) {
       left = c.remaining();
       record();
       flag = id;
-      c.enter("fault", 4500, () => decide(false));
+      c.enter("fault", 4500, refuse);
       return;
     }
     if (id !== speaker) return bad;
@@ -232,6 +242,58 @@ function start(roster, notify, online, s) {
     disconnect,
     connect,
     stop: c.stop,
+    get due() {
+      return c.due;
+    },
+    tick: c.tick,
+    save: () => ({
+      clock: c.save(),
+      s,
+      teams,
+      players,
+      pending,
+      scores,
+      cursor,
+      durations,
+      stats,
+      deck,
+      round,
+      team,
+      speaker,
+      found,
+      pile,
+      startAt,
+      attempt,
+      left,
+      flag,
+      interrupted,
+      turn,
+    }),
+    load(saved) {
+      c.load(saved.clock);
+      ({
+        s,
+        teams,
+        players,
+        pending,
+        scores,
+        cursor,
+        durations,
+        stats,
+        deck,
+        round,
+        team,
+        speaker,
+        found,
+        pile,
+        startAt,
+        attempt,
+        left,
+        flag,
+        interrupted,
+        turn,
+      } = saved);
+    },
     get finished() {
       return c.phase === "end";
     },

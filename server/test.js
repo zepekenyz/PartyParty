@@ -10,7 +10,7 @@ test(
   { timeout: 15000 },
   async (t) => {
     const server = new Server(0, { host: "127.0.0.1" });
-    setup(server, "http://localhost", 100);
+    setup(server, "http://localhost", { grace: 100, blip: 0 });
     const clients = [];
     t.after(() => {
       clients.forEach((c) => c.disconnect());
@@ -32,7 +32,9 @@ test(
       s.timeout(3000).emitWithAck("cmd", { type, code, ...data });
     const join = (s, i, name = "J" + i) =>
       cmd(s, "join", { name, color: colors[i], face: faces[i] });
-    code = (await cmd(tv, "create")).code;
+    const made = await cmd(tv, "create");
+    code = made.code;
+    const { owner } = made;
     assert.match(code, /^[A-Z]{4}$/);
     assert.match((await cmd(c, "watch", { code: "1234" })).error, /invalide/);
     const first = await join(a, 0);
@@ -59,9 +61,9 @@ test(
     assert.equal((await cmd(c, "resume", { token: first.token })).id, first.id);
     await cmd(b, "choice");
     await cmd(b, "select", { game: "le-menteur" });
-    assert.ok((await cmd(b, "start")).error);
-    await cmd(b, "ready");
-    await cmd(c, "ready");
+    // Chacun montre son envie, seul l'hôte choisit.
+    assert.deepEqual(await cmd(c, "wish", { game: "imposteur" }), {});
+    assert.ok((await cmd(c, "wish", { game: "inconnu" })).error);
     let counts = [];
     let state;
     b.on("state", (s) => (state = s));
@@ -72,6 +74,17 @@ test(
       }),
     );
     assert.deepEqual(await cmd(b, "start"), {});
+    // Les règles s'affichent d'abord. Seul l'hôte peut les passer ou tout arrêter.
+    assert.equal(state.phase, "rules");
+    assert.ok(state.rulesMs > 15000);
+    assert.ok((await cmd(c, "go")).error);
+    assert.ok((await cmd(c, "back")).error);
+    assert.deepEqual(await cmd(b, "back"), {});
+    assert.equal(state.phase, "choice");
+    assert.ok((await cmd(b, "start")).error);
+    await cmd(b, "select", { game: "le-menteur" });
+    assert.deepEqual(await cmd(b, "start"), {});
+    assert.deepEqual(await cmd(b, "go"), {});
 
     await play;
     assert.deepEqual(counts, [3, 2, 1]);
@@ -120,8 +133,6 @@ test(
     assert.equal(state.players[0].color, colors[0]);
     await cmd(b, "back");
     for (let i = 2; i < 8; i++) assert.ok((await join(client(), i)).id);
-    assert.match((await join(client(), 0)).error, /pleine/);
-    await cmd(b, "choice");
     await cmd(b, "select", { game: "village" });
     for (let i = 8; i < 12; i++) assert.ok((await join(client(), i)).id);
     assert.match((await join(client(), 0)).error, /12 joueurs/);
@@ -145,5 +156,26 @@ test(
         );
       }
     }
+    // Une réaction arrive sur la TV. Spectateurs, rafales et textes libres sont refusés.
+    const reaction = once(tv, "emote");
+    assert.deepEqual(await cmd(b, "emote", { emoji: "🔥" }), {});
+    assert.equal((await reaction)[0].emoji, "🔥");
+    assert.ok((await cmd(b, "emote", { emoji: "🔥" })).error);
+    assert.ok((await cmd(tv, "emote", { emoji: "🔥" })).error);
+    assert.ok((await cmd(fresh, "emote", { emoji: "<b>" })).error);
+    // Suppression : ni un invité, ni un écran sans le secret.
+    assert.equal(JSON.stringify(state).includes(owner), false);
+    assert.ok((await cmd(fresh, "close")).error);
+    assert.ok((await cmd(tv, "close", { owner: "faux" })).error);
+    const ended = [tv, b, fresh].map((s) => once(s, "expired"));
+    assert.deepEqual(await cmd(tv, "close", { owner }), {});
+    for (const [why] of await Promise.all(ended))
+      assert.equal(why.closed, true);
+    assert.equal((await cmd(tv, "watch")).missing, true);
+    // L'hôte peut aussi supprimer depuis son téléphone.
+    code = (await cmd(tv, "create")).code;
+    await join(b, 1);
+    assert.deepEqual(await cmd(b, "close"), {});
+    assert.equal((await cmd(tv, "watch")).missing, true);
   },
 );

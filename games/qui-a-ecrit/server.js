@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
+import { defaults } from "./rules.js";
 import bank from "./questions.json" with { type: "json" };
 
 function shuffle(values) {
@@ -15,11 +16,12 @@ function leaders(values) {
   const max = Math.max(0, ...totals.values());
   return [...totals.keys()].filter((k) => totals.get(k) === max);
 }
+import { alarm } from "../shared/alarm.js";
 export default { start };
-function start(roster, notify, online = () => true) {
+function start(roster, notify, online = () => true, options = defaults) {
   if (roster.length < 3 || roster.length > 8)
     throw Error("Il faut entre 3 et 8 joueurs.");
-  const players = roster.map(({ id, name, face, color }) => ({
+  let players = roster.map(({ id, name, face, color }) => ({
     id,
     name,
     face,
@@ -31,15 +33,13 @@ function start(roster, notify, online = () => true) {
     frames: 0,
   }));
   const find = (id) => players.find((p) => p.id === id);
-  const deck = shuffle(bank.filter((q) => q.categorie === "classique")).slice(
-    0,
-    4,
-  );
-  const archive = [];
+  let deck = shuffle(
+    bank.filter((q) => q.categorie === (options?.theme ?? defaults.theme)),
+  ).slice(0, 4);
+  let archive = [];
   let step,
     phase,
     until,
-    timer,
     turn = 0,
     answers,
     order,
@@ -47,19 +47,17 @@ function start(roster, notify, online = () => true) {
     votes,
     frame,
     winner;
-  function stop() {
-    clearTimeout(timer);
-  }
+  const clock = alarm(
+    { round, prepare, nextAnswer, ballots, reveal, favorites, decide, end },
+    notify,
+  );
+  const stop = clock.stop;
   function enter(name, ms, next) {
     stop();
     phase = name;
     step = randomUUID();
     until = ms ? Date.now() + ms : 0;
-    if (ms)
-      timer = setTimeout(() => {
-        next();
-        notify();
-      }, ms);
+    if (ms) clock.set(ms, next);
   }
   function round() {
     turn++;
@@ -217,6 +215,44 @@ function start(roster, notify, online = () => true) {
     act,
     disconnect: advance,
     stop,
+    get due() {
+      return clock.due;
+    },
+    tick: clock.fire,
+    save: () => ({
+      clock: clock.save(),
+      deck,
+      players,
+      archive,
+      step,
+      phase,
+      until,
+      turn,
+      answers,
+      order,
+      index,
+      votes,
+      frame,
+      winner,
+    }),
+    load(saved) {
+      clock.load(saved.clock);
+      ({
+        deck,
+        players,
+        archive,
+        step,
+        phase,
+        until,
+        turn,
+        answers,
+        order,
+        index,
+        votes,
+        frame,
+        winner,
+      } = saved);
+    },
     get finished() {
       return phase === "end";
     },

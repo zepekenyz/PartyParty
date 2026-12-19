@@ -359,12 +359,10 @@ function Table({ m, code }: { m: Match; code: string }) {
   );
 }
 function Hand({ m, id, send }: { m: Match; id: string; send: Send }) {
-  const [selected, select] = useState(""),
+  const [wrong, warn] = useState(false),
     [choice, choose] = useState<Card>();
   const { lift, release } = useThrow();
   const source = useRef<HTMLElement | null>(null);
-  const down = useRef({ x: 0, y: 0 }),
-    tap = useRef({ key: "", time: 0 });
   const play = (c: Card, extra?: object) => {
     if (!c.ok) return;
     if (!extra && (!c.suit || (m.swap && c.value === "7"))) {
@@ -381,17 +379,6 @@ function Hand({ m, id, send }: { m: Match; id: string; send: Send }) {
   };
   const action = (type: string) => send(type, { step: m.step });
   const mine = m.active === id && m.phase === "turn";
-  const scroll = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const row = scroll.current;
-    const legal = row?.querySelector("button.legal");
-    if (row && legal)
-      row.scrollLeft +=
-        legal.getBoundingClientRect().left -
-        row.getBoundingClientRect().left -
-        row.clientWidth / 2 +
-        30;
-  }, [m.step, choice]);
   return (
     <>
       <div className="crControls">
@@ -460,73 +447,30 @@ function Hand({ m, id, send }: { m: Match; id: string; send: Send }) {
       {!choice && (
         <>
           <small>
-            {mine ? "Glisse vers le haut ou touche deux fois" : "Ta main"} ·{" "}
-            {m.hand?.length} cartes
+            {!mine
+              ? "Ta main · " + m.hand?.length + " cartes"
+              : wrong || !m.hand?.some((c) => c.ok)
+                ? m.debt
+                  ? "Contre avec un + identique, sinon pioche."
+                  : "Il te faut du " +
+                    m.suit.toLowerCase() +
+                    (m.top.suit ? ", « " + m.top.value + " »" : "") +
+                    " ou un Joker. Sinon, pioche."
+                : "Touche une carte allumée pour la poser"}
           </small>
-          <div ref={scroll} className="crScroll">
+          <div className="crScroll">
             <div className="crHand">
-              {m.hand?.map((c, i) => {
-                const angle = Math.max(
-                  -10,
-                  Math.min(10, (i - ((m.hand?.length || 1) - 1) / 2) * 3),
-                );
+              {m.hand?.map((c) => {
                 return (
                   <button
                     key={c.key}
                     aria-label={(c.suit || "Joker") + " " + c.value}
-                    className={
-                      (c.ok ? "legal " : "") +
-                      (selected === c.key ? "chosen" : "")
-                    }
-                    style={style({
-                      "--angle": angle + "deg",
-                      "--lift": Math.abs(angle) + "px",
-                    })}
-                    onPointerDown={(e) => {
+                    className={c.ok ? "legal" : ""}
+                    onClick={(e) => {
                       source.current = e.currentTarget
                         .firstElementChild as HTMLElement;
-                      down.current = { x: e.clientX, y: e.clientY };
-                      e.currentTarget.setPointerCapture(e.pointerId);
-                    }}
-                    onPointerMove={(e) => {
-                      if (
-                        !c.ok ||
-                        !e.currentTarget.hasPointerCapture(e.pointerId) ||
-                        !source.current
-                      )
-                        return;
-                      const dx = e.clientX - down.current.x,
-                        dy = down.current.y - e.clientY;
-                      if (dy > 7 && dy > Math.abs(dx))
-                        lift(source.current, dx, dy);
-                    }}
-                    onPointerCancel={() => release()}
-                    onPointerUp={(e) => {
-                      const dx = Math.abs(e.clientX - down.current.x),
-                        dy = down.current.y - e.clientY;
-                      if (dx > 30 && dx > dy) {
-                        release();
-                        return;
-                      }
-                      if (
-                        dy > 40 ||
-                        (tap.current.key === c.key &&
-                          Date.now() - tap.current.time < 550)
-                      ) {
-                        tap.current.key = "";
-                        play(c);
-                      } else {
-                        release();
-                        select(c.key);
-                        tap.current = { key: c.key, time: Date.now() };
-                      }
-                    }}
-                    onClick={(e) => {
-                      if (e.detail === 0) {
-                        source.current = e.currentTarget
-                          .firstElementChild as HTMLElement;
-                        play(c);
-                      }
+                      if (c.ok) play(c);
+                      else if (mine) warn(true);
                     }}
                   >
                     <Face c={c} />
@@ -569,7 +513,7 @@ export function Remote({
               <button className="crDraw" onClick={() => send("replay")}>
                 Rejouer
               </button>
-              <button onClick={() => send("back")}>Retour au lobby</button>
+              <button onClick={() => send("back")}>Changer de jeu</button>
             </>
           )}
         </>
@@ -589,9 +533,18 @@ export function Remote({
               {m.debt > 0 && <strong> Cumul +{m.debt}</strong>}
             </div>
           </div>
-          <small>
-            {m.players.map((x) => x.name + " · " + x.count).join("　")}
-          </small>
+          <div className="crPlayers">
+            {m.players.map((x) => (
+              <span
+                key={x.id}
+                className={
+                  x.id === m.active ? "now" : x.count === 1 ? "last" : ""
+                }
+              >
+                {x.face} {x.id === id ? "Toi" : x.name} · {x.count}
+              </span>
+            ))}
+          </div>
           <Hand key={m.step} m={m} id={id} send={send} />
         </>
       )}

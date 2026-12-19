@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
+import { alarm } from "../shared/alarm.js";
 export function shuffle(list) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
@@ -141,27 +142,32 @@ export function prepare(s, ids, replay, mix) {
   return s.teams.every((t) => t.ids.length >= 2);
 }
 // Un identifiant de phase empêche un appui retardé de valider la carte suivante.
-export function clock(notify) {
-  let timer,
-    until = 0,
+export function clock(steps, notify) {
+  const timer = alarm(steps, notify);
+  let until = 0,
     step = randomUUID(),
     phase;
   const remaining = () => Math.max(0, until - Date.now());
-  const stop = () => clearTimeout(timer);
+  const stop = timer.stop;
   function enter(label, ms, callback) {
     stop();
     phase = label;
     until = callback ? Date.now() + ms : 0;
     step = randomUUID();
-    if (callback)
-      timer = setTimeout(() => {
-        callback();
-        notify();
-      }, ms);
+    if (callback) timer.set(ms, callback);
   }
   return {
     enter,
     stop,
+    tick: timer.fire,
+    get due() {
+      return timer.due;
+    },
+    save: () => ({ timer: timer.save(), until, step, phase }),
+    load(saved) {
+      timer.load(saved.timer);
+      ({ until, step, phase } = saved);
+    },
     renew() {
       step = randomUUID();
     },

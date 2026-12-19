@@ -14,10 +14,11 @@ const clean = (s) =>
     .normalize("NFKD")
     .toLowerCase()
     .replace(/[\p{M}\p{Cf}\s]/gu, "");
+import { alarm } from "../shared/alarm.js";
 export default { start };
 function start(roster, notify, online = () => true) {
-  const deck = shuffle(questions).slice(0, 6);
-  const players = roster.map(({ id, name, color, face }) => ({
+  let deck = shuffle(questions).slice(0, 6);
+  let players = roster.map(({ id, name, color, face }) => ({
     id,
     name,
     color,
@@ -31,7 +32,6 @@ function start(roster, notify, online = () => true) {
   let turn = 0,
     phase,
     until,
-    timer,
     question,
     answers,
     votes,
@@ -39,18 +39,13 @@ function start(roster, notify, online = () => true) {
     reveals,
     index,
     roundId;
-  function stop() {
-    clearTimeout(timer);
-  }
+  const clock = alarm({ vote, reveal, scores, after }, notify);
+  const stop = clock.stop;
   function enter(next, ms, callback) {
     stop();
     phase = next;
     until = ms ? Date.now() + ms : 0;
-    if (ms)
-      timer = setTimeout(() => {
-        callback();
-        notify();
-      }, ms);
+    if (ms) clock.set(ms, callback);
   }
   function round() {
     question = deck[turn++];
@@ -99,7 +94,11 @@ function start(roster, notify, online = () => true) {
   }
   function scores() {
     players.forEach((p) => (p.total += p.gain));
-    enter("scores", 6500, () => (turn === 6 ? enter("end", 0) : round()));
+    enter("scores", 6500, after);
+  }
+  function after() {
+    if (turn === 6) enter("end", 0);
+    else round();
   }
   function advance() {
     const present = players.filter((p) => online(p.id));
@@ -139,6 +138,27 @@ function start(roster, notify, online = () => true) {
       advance();
     } else return "Action indisponible ou déjà validée.";
   }
+  // Pistes pour ceux qui bloquent : des réponses d'autres questions, de même nature.
+  function ideas(id) {
+    const used = new Set(deck.map((q) => clean(q.reponse)));
+    const digits = (s) => /^[\d,]+$/.test(s);
+    const alike = questions.filter(
+      (q) =>
+        !used.has(clean(q.reponse)) &&
+        digits(q.reponse) === digits(question.reponse),
+    );
+    const near = alike.filter((q) => q.categorie === question.categorie);
+    const pool = [
+      ...new Set((near.length >= 3 ? near : alike).map((q) => q.reponse)),
+    ];
+    const seed = [...(roundId + id)].reduce(
+      (n, c) => (n * 31 + c.charCodeAt(0)) % 9973,
+      7,
+    );
+    return [0, 1, 2]
+      .slice(0, pool.length)
+      .map((i) => pool[(seed + i) % pool.length]);
+  }
   // Ne jamais envoyer la pioche, les votes privés ni la solution à l'avance.
   function view(id) {
     const current = reveals.at(-1);
@@ -157,6 +177,10 @@ function start(roster, notify, online = () => true) {
         text,
         mine: authors.includes(id),
       })),
+      ideas:
+        phase === "question" && find(id) && !answers.has(id)
+          ? ideas(id)
+          : undefined,
       voted: votes.get(id),
       reveal: current,
       source: current?.truth ? question.source : undefined,
@@ -168,6 +192,42 @@ function start(roster, notify, online = () => true) {
     act,
     disconnect: advance,
     stop,
+    get due() {
+      return clock.due;
+    },
+    tick: clock.fire,
+    save: () => ({
+      clock: clock.save(),
+      deck,
+      players,
+      turn,
+      phase,
+      until,
+      question,
+      answers,
+      votes,
+      options,
+      reveals,
+      index,
+      roundId,
+    }),
+    load(saved) {
+      clock.load(saved.clock);
+      ({
+        deck,
+        players,
+        turn,
+        phase,
+        until,
+        question,
+        answers,
+        votes,
+        options,
+        reveals,
+        index,
+        roundId,
+      } = saved);
+    },
     get finished() {
       return phase === "end";
     },
